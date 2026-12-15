@@ -24,6 +24,15 @@ def main(data_path: str = str(ROOT / "pilot/toy-catalog.json")) -> int:
     cypher = project_to_cypher(data, reg, mapping)
     with GraphDatabase.driver(URI, auth=AUTH) as driver:
         driver.verify_connectivity()
+        # Self-contained load: drop THIS dataset's ids first. Two different
+        # datasets may reuse an id string with different node types (the
+        # toy-catalog DOC-001 is a SourceDocument while the document-anchored
+        # sample's DOC-001 is an Insert); both project onto the shared :Entity
+        # id-uniqueness constraint, so a stale node from an earlier load turns
+        # the MERGE into a ConstraintError and leaves a partially loaded graph.
+        ids = [e["id"] for e in data.get("entities", [])]
+        with driver.session() as s:
+            s.run("UNWIND $ids AS id MATCH (n {id: id}) DETACH DELETE n", ids=ids)
         with driver.session() as s:
             for stmt in [l for l in cypher.splitlines() if l.strip() and not l.startswith("//")]:
                 s.run(stmt)  # idempotent MERGE / CREATE CONSTRAINT IF NOT EXISTS

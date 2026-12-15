@@ -5,7 +5,7 @@
 ![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)
 ![python: 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 ![status: engineering baseline](https://img.shields.io/badge/status-engineering%20baseline-orange.svg)
-![tests: 20 passing](https://img.shields.io/badge/tests-20%20passing-brightgreen.svg)
+![tests: 69 passing](https://img.shields.io/badge/tests-69%20passing-brightgreen.svg)
 ![PRs: welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)
 
 [简体中文](README.zh-CN.md) | **English**
@@ -383,7 +383,11 @@ vocabulary-binding invariant (controlled-class nodes must anchor `conceptRef` un
 so the two sides cannot drift: `R4` and `src/validator.py` both derive the
 feed-type/feed-unit pairing from `src/feed_units.py`, and id-uniqueness constraints
 emitted by the projector and by `neo4j/community-constraints.cypher` come from the
-same `src/neo4j_constraints.py` builder.
+single builder `src/neo4j_constraints.py`. In addition, `pilot.load_neo4j` performs a
+self-contained load: the dataset's own ids are pre-deleted before the MERGEs, so
+any load order is idempotent and two datasets reusing an id string with different
+node types (the toy catalog's `DOC-001` is a SourceDocument while the
+document-anchored sample's is an Insert) no longer trip the uniqueness constraint.
 
 The document-anchored fixture `examples/document-anchored-tool-identifiers.json` is a
 contract-compliant, near-real ingestion sample: its non-contract fields are cleaned, and
@@ -411,7 +415,7 @@ docs/            Design decisions, validation boundaries, and analysis
 
 ## Current verification baseline
 
-The packaged v1.4 verification run reports **395 successful offline checks with zero failures**, covers **8 identifier records** selected from the underlying design examples, and passes **20 regression tests** across the JSON / SHACL / SKOS routes plus vocabulary-enforced semantic alignment. See [`reports/verification.json`](reports/verification.json) for the exact recorded results. These checks **do not establish product-specification accuracy** — the identifier examples reflect recorded strings, not independently verified manufacturer datasheets.
+The packaged verification run reports **398 successful offline checks with zero failures**, covers **8 identifier records** selected from the underlying design examples, and passes **69 regression tests** across the JSON / SHACL / SKOS routes, vocabulary-enforced semantic alignment, RecommendationRecord aggregate-view validation, and the live-Neo4j relationship rules and cross-dataset load-order checks. See [`reports/verification.json`](reports/verification.json) for the exact recorded results. These checks **do not establish product-specification accuracy** — the identifier examples reflect recorded strings, not independently verified manufacturer datasheets.
 
 ## Roadmap
 

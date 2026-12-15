@@ -5,7 +5,7 @@
 ![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)
 ![python: 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 ![status: engineering baseline](https://img.shields.io/badge/status-engineering%20baseline-orange.svg)
-![tests: 20 passing](https://img.shields.io/badge/tests-20%20passing-brightgreen.svg)
+![tests: 69 passing](https://img.shields.io/badge/tests-69%20passing-brightgreen.svg)
 ![PRs: welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)
 
 **简体中文** | [English](README.md)
@@ -364,7 +364,7 @@ python -m pilot.query_neo4j    # 运行代表性查询(应输出 ALL_QUERIES_PAS
 python -m pilot.verify_neo4j_rules   # 在线关系规则(源自 shapes/relation-shapes.ttl)
 ```
 
-`relation-shapes.ttl` 的关系不变量(证据可溯源、装夹契约、单位一致、推荐转速范围)已翻译为`pilot/neo4j_rules.py`中的违规检测Cypher,使离线SHACL规则在在线图上拥有可执行等价物(`verify_neo4j_rules`在发现违规时返回非零退出码)。R1–R4 为关系级规则;R5 为节点级规则,镜像「受控类节点必须把 `conceptRef` 锚定到 `VOCAB_BASE`」的不变量。离线校验与在线规则共享数据源、防止两处分叉:`R4` 与 `src/validator.py` 的进给配对都取自 `src/feed_units.py`;投影器与 `neo4j/community-constraints.cypher` 发出的 id 唯一约束同出自 `src/neo4j_constraints.py` 单一构建器。
+`relation-shapes.ttl` 的关系不变量(证据可溯源、装夹契约、单位一致、推荐转速范围)已翻译为`pilot/neo4j_rules.py`中的违规检测Cypher,使离线SHACL规则在在线图上拥有可执行等价物(`verify_neo4j_rules`在发现违规时返回非零退出码)。R1–R4 为关系级规则;R5 为节点级规则,镜像「受控类节点必须把 `conceptRef` 锚定到 `VOCAB_BASE`」的不变量。离线校验与在线规则共享数据源、防止两处分叉:`R4` 与 `src/validator.py` 的进给配对都取自 `src/feed_units.py`;投影器与 `neo4j/community-constraints.cypher` 发出的 id 唯一约束同出自 `src/neo4j_constraints.py` 单一构建器。`pilot.load_neo4j` 为自含式载入:载入前先按数据集自身 id 清理旧节点,因此任意载入顺序均幂等,两个数据集复用同一 id(如 `DOC-001`,一个是SourceDocument、一个是Insert)也不会触发唯一约束冲突。
 
 文档锚定夹具`examples/document-anchored-tool-identifiers.json`现为契约合规、贴近真实的摄取样例：已去除非契约字段,并通过`forTool → supportedBy → fromDocument`溯源码为每条工具记录建立证据链;可经同一管道校验、投影、入库(见`tests/test_document_identifiers.py`)。
 
@@ -388,7 +388,7 @@ docs/           架构设计与验证分析
 
 ## 测试结果与验证边界
 
-随附V1.4验证报告记载：**395项离线检查通过、0项失败**；其中包含原设计文档中出现的8个型号/牌号标识，并通过**20项回归测试**覆盖JSON / SHACL / SKOS 路由及受控词表强制的语义对齐。详细信息见[`reports/verification.json`](reports/verification.json)。
+随附验证报告记载：**398项离线检查通过、0项失败**；其中包含原设计文档中出现的8个型号/牌号标识，并通过**69项回归测试**覆盖JSON / SHACL / SKOS 路由、受控词表强制的语义对齐、RecommendationRecord 聚合视图校验以及Neo4j在线关系规则与跨数据集载入顺序。详细信息见[`reports/verification.json`](reports/verification.json)。
 
 这些检查仅证明当前**结构约束与离线测试样本**满足既定条件，**不能证明厂商产品规格真实无误**。标识字段来自已有设计材料，并未独立通过厂家手册核实。
 

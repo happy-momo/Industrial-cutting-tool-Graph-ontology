@@ -4,10 +4,13 @@
 @prefix vm: <https://example.org/cutting-tool/vocabulary/material#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 ct:demoTool a ct:Insert ; ct:id "I-DEMO-01" ; ct:name "演示刀片" ; ct:model "DEMO-INSERT" ; ct:status "active" .
-ct:demoMethod a ct:ProcessMethod ; ct:id "METHOD-DEMO" ; ct:name "演示加工方式" ; ct:conceptRef vp:turning .
+ct:demoMethod a ct:ProcessMethod ; ct:id "METHOD-DEMO" ; ct:name "演示加工方式" ; ct:conceptRef "https://example.org/cutting-tool/vocabulary/process#turning" .
 # conceptRef anchors the closed-world instance to a canonical SKOS concept (the
-# controlled vocabulary is the value-space for these classes).
-ct:demoMaterial a ct:MaterialClass ; ct:id "MAT-DEMO-P" ; ct:name "演示钢材类别" ; ct:isoCode "P" ; ct:conceptRef vm:P .
+# controlled vocabulary is the value-space for these classes). The field contract
+# declares concept_ref as a string, so the RDF mirror carries it as a string
+# literal (NOT an IRI) — matching the JSON ingestion path and the generated
+# sh:datatype xsd:string shape.
+ct:demoMaterial a ct:MaterialClass ; ct:id "MAT-DEMO-P" ; ct:name "演示钢材类别" ; ct:isoCode "P" ; ct:conceptRef "https://example.org/cutting-tool/vocabulary/material#P" .
 ct:demoParam a ct:CuttingParam ; ct:id "P-DEMO-01" ; ct:name "演示参数" ; ct:vcMin "110"^^xsd:decimal ; ct:vcMax "150"^^xsd:decimal ; ct:vcUnit "m/min" .
 ct:demoSource a ct:SourceEvidence ; ct:id "E-DEMO" ; ct:name "演示来源" ; ct:sourceLocator "demo/page1" .
 ct:demoRecommendation a ct:CuttingRecommendation ; ct:id "R-DEMO-01" ; ct:name "演示推荐" ; ct:scopeType "tool" ; ct:status "draft" ; ct:forTool ct:demoTool ; ct:forMaterialClass ct:demoMaterial ; ct:usesMethod ct:demoMethod ; ct:hasParam ct:demoParam ; ct:supportedBy ct:demoSource .

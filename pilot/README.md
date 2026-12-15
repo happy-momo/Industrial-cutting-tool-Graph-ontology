@@ -47,16 +47,16 @@ python -m pilot.verify_neo4j_rules # expect ALL_RULES_PASS; non-zero exit on vio
   relationship MATCH/MERGE), aligned to `ontology-neo4j.yaml`
 - `run_neo4j.sh`, `load_neo4j.py`, `query_neo4j.py` — Docker + driver load/query
 - `neo4j_rules.py`, `verify_neo4j_rules.py` — online relationship invariants
-  mirroring the four SHACL rules in `shapes/relation-shapes.ttl`, run against the
+  mirroring the SHACL rules in `shapes/relation-shapes.ttl` (R1–R4 relationship-level, R5 node-level), run against the
   loaded graph (`python -m pilot.verify_neo4j_rules`). Also run on `load_neo4j.py`.
 
 ## Online relationship rules
 
-The four relationship-level SHACL rules are mirrored as violation-detecting Cypher
+The relationship-level SHACL rules (plus node-level R5) are mirrored as violation-detecting Cypher
 queries that run against the loaded graph. Because Neo4j Community Cypher cannot
 declare "this relationship must exist" as a constraint, the invariants are enforced
 as checks (recorded, not rejecting); `verify_neo4j_rules.py` exits non-zero on any
-violation for CI/audit use. Verified: clean 12/13 subgraph passes all 4; injected
+violation for CI/audit use. Verified: clean 12/13 subgraph passes all 5; injected
 violations (a recommendation without evidence, a mismatched feed unit) are detected
 and cleanup restores a clean pass.
 

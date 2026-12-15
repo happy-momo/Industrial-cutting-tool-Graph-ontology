@@ -50,7 +50,7 @@ def test_all():
  bad={'id':'bad','name':'invalid label','model':'bad','status':'unknown','ic':-1};schema=json.loads((ROOT/'schemas/Insert.schema.json').read_text(encoding='utf-8'));check(not Draft202012Validator(schema).is_valid(bad),'JSON should reject negative ic')
  status='PASS' if not errors else 'FAIL';result={'status':status,'checks':passed,'failed':len(errors),'issues':errors,'generator':summary,'document_identifier_samples':record_results,'shacl_positive':bool(a),'shacl_document_samples':bool(doc_ok),'shacl_negative_rejected':not bool(b),'neo4j_runtime':'NOT_RUN_NO_SERVER','owl_dl_reasoner':'NOT_RUN','data_source_class':'user_document_identifiers_without_independent_catalog_verification'}
  (ROOT/'reports/verification.json').parent.mkdir(exist_ok=True)
- (ROOT/'reports/verification.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+ (ROOT/'reports/verification.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
  print(json.dumps({'status':status,'checks':passed,'failures':errors[:15],'sample_count':len(records),'shacl_positive':bool(a),'shacl_negative_rejected':not bool(b)},ensure_ascii=False))
  if errors:raise SystemExit(1)
 if __name__=='__main__':test_all()

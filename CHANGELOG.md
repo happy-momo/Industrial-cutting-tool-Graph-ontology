@@ -2,6 +2,17 @@
 
 All notable changes to this project should be recorded here. Versions refer to engineering baselines, not production certification.
 
+## [1.4.2-fixes] - Cross-layer validation defects found by four-level test pass
+
+Defects surfaced by a full unit / module / system / user-completeness test pass (including live-Neo4j runs):
+
+- Fixed `validate_recommendation` (src/validator.py): the resolver store was keyed by `$id`, but only the record schema has one — relative `$ref`s resolved to absolute URLs that missed the store and fell back to a remote fetch of the placeholder example.org namespace, so the offline user entry (`python -m scripts.validate`) always failed. The store now registers every schema under both its filename and its `$id`-joined URL.
+- Fixed `examples/example.ttl`: `conceptRef` was written as an IRI while the field contract (and thus the generated SHACL shape and the JSON ingestion path) declares it a string — the SHACL step of `scripts/validate` failed on the shipped sample. The sample now carries `conceptRef` as a string literal, matching the contract.
+- Fixed `pilot/load_neo4j.py`: loads are now self-contained (the dataset's own ids are pre-deleted before MERGE). Two datasets may reuse an id string with different node types (toy-catalog's DOC-001 is a SourceDocument, the document-anchored sample's is an Insert), which previously crashed the second load with a ConstraintError and left a partially loaded graph. Any load order is now idempotent; covered by new online tests (`tests/test_load_neo4j.py`).
+- Fixed file writes in `src/` to pass `encoding='utf-8'` explicitly; `reports/verification.json` was written with the locale codec (GBK on zh-CN Windows) and became unreadable to UTF-8 consumers.
+- Added `tests/test_recommendation_record.py` (offline: shipped example validates, scope-link and material-target negatives rejected, `python -m scripts.validate` exits 0) and `tests/test_load_neo4j.py` (online: both load orders succeed and repeats do not grow the graph).
+- Documentation numbers refreshed: 398 offline checks (was 395), 69 regression tests (was 20), 5 online relationship rules incl. R5 (was 4).
+
 ## [1.4.1-pilot] - End-to-end subgraph pilot
 
 Initial end-to-end validation that the architecture carries a real repository pipeline (`standardize → validate → project → load Neo4j → query`) without touching the core `src/` toolchain.
@@ -55,6 +66,7 @@ Initial end-to-end validation that the architecture carries a real repository pi
 
 ## 中文说明
 
+- **v1.4.2：** 四层测试（单元/模块/系统/用户完整性，含 Neo4j 在线运行）发现并修复的跨层校验缺陷：修复 `validate_recommendation` 的 RefResolver store 键位（此前离线必失败并回退网络抓取占位命名空间）；修复 `examples/example.ttl` 的 `conceptRef` 写法（IRI→字符串字面量，与契约/JSON摄取路径一致）；`pilot/load_neo4j.py` 改为自含式载入（先删自身 id 再 MERGE，任意载入顺序幂等，跨数据集 id 复用不再 ConstraintError）；`src/` 全部写文件显式 `encoding='utf-8'`（修复中文 Windows 下 verification.json 变 GBK）；新增 RecommendationRecord 与跨数据集载入顺序回归测试；文档数字同步（398 项离线检查、69 项回归测试、5 条在线关系规则）。
 - **v1.4：** 打通「SKOS受控词表 ↔ 实例校验」闭环：受控类 ToolType/ProcessMethod/MaterialClass 现必须携带 `concept_ref` 指向其绑定词表的真实概念（自动落入 JSON Schema/SHACL 并由应用校验强制）；新增 `src/resolve_skos.py` 归一化层，将厂商别名（ISO车削、整体硬质合金铣刀）还原为规范概念 URI，并把跨词表/跨分支歧义显式暴露给人工复核而非擅自猜测；为每条跨厂商对齐补 `skos:scopeNote` 溯源；`validate_skos` 新增「未解析 concept_ref 即失败」与「歧义词表项告警」；新增语义对齐回归测试。
 - **v1.3：** 将SKOS词表扩展为论文中的五棵分类树并加入跨厂商别名；新增关系级SHACL规则与进给单位一致性校验；补回回归测试与SKOS校验脚本；加入MIT许可证、.gitignore与CI；并明确RecommendationRecord为聚合视图而非OWL类。
 - **v1.2：** 增加约束生成器、跨层静态与SHACL测试、文档型号样本、错误推理修复和中英文项目文档。

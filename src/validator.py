@@ -59,7 +59,19 @@ def validate_entity(cls,data):
 def validate_recommendation(payload):
  errors=[]
  try:
-  s=SCHEMAS['RecommendationRecord.schema.json']; store={v['$id']:v for v in SCHEMAS.values()}
+  s=SCHEMAS['RecommendationRecord.schema.json']
+  # The record schema carries an $id; the class schemas do not. A relative
+  # $ref ("CuttingRecommendation.schema.json") resolves against that $id into
+  # an absolute URL, so the store must hold BOTH keys per schema — the bare
+  # filename and the $id-joined URL. Keying by $id alone (only the record
+  # schema has one) leaves the URL form unresolved and triggers a remote
+  # fetch of the placeholder example.org namespace, which fails offline.
+  from urllib.parse import urljoin
+  base_uri=s.get('$id')
+  store={}
+  for name,schema in SCHEMAS.items():
+   store[name]=schema
+   if base_uri:store[urljoin(base_uri,name)]=schema
   resolver=RefResolver.from_schema(s,store=store)
   errors += [e.message for e in Draft202012Validator(s,resolver=resolver).iter_errors(payload)]
  except Exception as exc: errors.append('schema validation error: '+str(exc))

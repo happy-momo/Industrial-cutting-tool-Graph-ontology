@@ -60,14 +60,14 @@ def generate():
     from rdflib.collection import Collection
     head=BNode();Collection(shapes,head,[Literal(v) for v in spec['enum']]);shapes.add((ps,SH['in'],head))
   schema={'$schema':'https://json-schema.org/draft/2020-12/schema','title':cls,'type':'object','additionalProperties':False,'properties':props,'required':required}
-  (ROOT/'schemas'/f'{cls}.schema.json').write_text(json.dumps(schema,ensure_ascii=False,indent=2)+'\n')
+  (ROOT/'schemas'/f'{cls}.schema.json').write_text(json.dumps(schema,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
  if errors:raise ValueError('\n'.join(sorted(set(errors))))
  shapes.serialize(ROOT/'shapes/generated-shapes.ttl',format='turtle')
  from src.neo4j_constraints import community_constraints, constraint_name
  common=community_constraints(list(r['classes']));enterprise=[]
  for cls in r['classes']:
   enterprise.append(f'CREATE CONSTRAINT {constraint_name(cls)}_exists IF NOT EXISTS FOR (n:{cls}) REQUIRE n.id IS NOT NULL;')
- (ROOT/'neo4j/community-constraints.cypher').write_text('// Neo4j 5+ Community; uniqueness does not imply existence\n'+'\n'.join(common)+'\n')
- (ROOT/'neo4j/enterprise-constraints.cypher').write_text('// Neo4j Enterprise additional existence constraints\n'+'\n'.join(enterprise)+'\n')
+ (ROOT/'neo4j/community-constraints.cypher').write_text('// Neo4j 5+ Community; uniqueness does not imply existence\n'+'\n'.join(common)+'\n',encoding='utf-8')
+ (ROOT/'neo4j/enterprise-constraints.cypher').write_text('// Neo4j Enterprise additional existence constraints\n'+'\n'.join(enterprise)+'\n',encoding='utf-8')
  return {'classes':len(r['classes']),'json_schemas':len(r['classes']),'shacl_triples':len(shapes),'neo4j_uniques':len(common),'neo4j_exists':len(enterprise)}
 if __name__=='__main__':print(json.dumps(generate(),ensure_ascii=False,indent=2))

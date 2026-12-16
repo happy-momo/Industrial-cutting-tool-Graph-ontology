@@ -10,7 +10,7 @@
 
 [简体中文](README.zh-CN.md) | **English**
 
-> **Project status:** v1.4 engineering baseline. The generators and offline validations are implemented; this is **not a production-ready tooling-recommendation system**, and no live Neo4j deployment or full OWL DL reasoning run is claimed.
+> **Project status:** v1.4.x engineering baseline. The generators and offline validations are implemented; this is **not a production-ready tooling-recommendation system**, and no live Neo4j deployment or full OWL DL reasoning run is claimed.
 
 ## Why this project exists
 
@@ -32,6 +32,7 @@ Industrial catalogs speak different dialects — the same concept is "ISO车削"
 - [Roadmap](#roadmap)
 - [Maintaining and extending the schema](#maintaining-and-extending-the-schema)
 - [Data provenance and safety](#data-provenance-and-safety)
+- [Troubleshooting](#troubleshooting)
 - [Contributing](#contributing)
 - [Security](#security)
 - [Background & acknowledgments](#background--acknowledgments)
@@ -193,7 +194,7 @@ flowchart LR
     ISO["MaterialClass.iso_code = P | M | K | N | S | H"] --> MC
 ```
 
-The five SKOS taxonomies are trees (representative: cutting-tool taxonomy):
+The five SKOS taxonomies are trees (representative: cutting-tool taxonomy; concept names are shown in Chinese as they are used in vendor catalogs — the bilingual labels, aliases, and provenance for all 136 concepts are in [`docs/vocabulary.md`](docs/vocabulary.md)):
 
 ```mermaid
 mindmap
@@ -295,14 +296,14 @@ On Windows PowerShell:
 Install dependencies and run checks:
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -e ".[dev]"    # metadata + runtime deps + pytest
 python -m src.generate_constraints
 python -m src.verify_consistency
 python -m scripts.validate_skos
 python -m pytest tests/ -q
 ```
 
-> `pytest` is a development/test dependency. If it is not installed, run `python -m pip install pytest` before the final command.
+> Prefer plain requirements? `python -m pip install -r requirements.txt` plus `python -m pip install pytest` works the same way — the dev extra just bundles them.
 
 > **Skipped tests are not passing tests.** The live-Neo4j tests (load order, relationship rules, ingestion) skip silently when no server is reachable, so a green run on a DB-less machine does not cover them. To exercise the full suite, start the pilot database first and re-run:
 >
@@ -377,13 +378,20 @@ A small-batch proof that the architecture carries a real repository pipeline
 authority layers (OWL / SKOS / field registry / `ontology-neo4j.yaml`) and **without
 modifying `src/`**. See [`pilot/README.md`](pilot/README.md). Verified outcome: a
 12-node / 13-relationship subgraph validates, projects to deterministic Cypher,
-loads into a local Docker Neo4j 5-community (`bolt://localhost:7689`), and answers
+loads into a local Docker Neo4j 5-community, and answers
 3/3 representative queries (series traversal, grade→material suitability,
 evidence-backed recommendation chain). Pilot data are development fixtures, not
 production product specifications.
 
+> **Prerequisite:** the `neo4j` driver is an *optional* dependency — the offline
+> pipeline never needs it. The pilot and the online tests do:
+>
+> ```bash
+> pip install neo4j   # or: pip install -e ".[neo4j]"
+> ```
+
 ```bash
-bash pilot/run_neo4j.sh        # start local Neo4j (host ports 7475/7689)
+bash pilot/run_neo4j.sh        # start local Neo4j (host ports configurable via NEO4J_HTTP_PORT / NEO4J_BOLT_PORT)
 python -m pilot.load_neo4j     # validate + load the toy subgraph (checks online invariants)
 python -m pilot.query_neo4j    # run representative queries (expect ALL_QUERIES_PASS)
 python -m pilot.verify_neo4j_rules   # online relationship rules from shapes/relation-shapes.ttl
@@ -431,9 +439,11 @@ docs/            Design decisions, validation boundaries, and analysis
 
 The five SKOS vocabularies (136 concepts with cross-manufacturer aliases and provenance) are browsable in the generated [`docs/vocabulary.md`](docs/vocabulary.md); regenerate it with `python -m scripts.generate_vocab_doc` after changing `vocabulary/*.ttl`.
 
+For the full design rationale — the method, semantic-modeling conventions, engineering constraints, and the verification evidence behind this baseline — read the design reports: [`docs/design-report.zh-CN.md`](docs/design-report.zh-CN.md) (中文) and [`docs/Industrial_Cutting_Tool_Ontology_Design_Report_EN.md`](docs/Industrial_Cutting_Tool_Ontology_Design_Report_EN.md) (English).
+
 ## Current verification baseline
 
-The packaged verification run reports **398 successful offline checks with zero failures**, covers the **8 tool/grade identifiers recorded in the 11-entity document-anchored sample** (`examples/document-anchored-tool-identifiers.json`), and passes **77 regression tests** across the JSON / SHACL / SKOS routes, vocabulary-enforced semantic alignment, RecommendationRecord aggregate-view validation, and the live-Neo4j relationship rules and cross-dataset load-order checks. See [`reports/verification.json`](reports/verification.json) for the exact recorded results. These checks **do not establish product-specification accuracy** — the identifier examples reflect recorded strings, not independently verified manufacturer datasheets.
+The packaged verification run reports **398 successful offline checks with zero failures**, covers the **8 tool/grade identifiers recorded in the 11-entity document-anchored sample** (`examples/document-anchored-tool-identifiers.json`), and passes the **full regression suite** (live count on the CI badge above; last counted at 78) across the JSON / SHACL / SKOS routes, vocabulary-enforced semantic alignment, RecommendationRecord aggregate-view validation, and the live-Neo4j relationship rules and cross-dataset load-order checks. See [`reports/verification.json`](reports/verification.json) for the exact recorded results. These checks **do not establish product-specification accuracy** — the identifier examples reflect recorded strings, not independently verified manufacturer datasheets.
 
 ## Roadmap
 
@@ -443,6 +453,8 @@ Deliberately **not in scope** for this release, in rough priority order:
 - **Deeper validation.** Full OWL DL reasoner consistency proofs, richer structural SHACL rules, a `toolStatus` / `recommendationStatus` split, and more SHACL-SPARQL relationship rules.
 - **Application integration.** GraphRAG / agent query examples, reusable query scaffolds, and vendor-specific machining-condition handling with load/performance evaluation.
 
+Also on the radar (smaller, good first contributions): migrating `src/validator.py` off the deprecated `jsonschema.RefResolver` (to the `referencing` library before any jsonschema v5 upgrade), expanding the traditional→simplified normalization table in `src/resolve_skos.py`, and a Windows CI leg for the encoding-sensitive paths.
+
 The next milestone is vocabulary-driven catalog ingestion end-to-end: normalize a sampled real catalog into the schema, project it to Neo4j, and verify queries against it.
 
 ## Maintaining and extending the schema
@@ -451,8 +463,9 @@ The next milestone is vocabulary-driven catalog ingestion end-to-end: normalize 
 2. Revise the field obligations in `contract/field-registry.yaml` and name projections in `mappings/ontology-neo4j.yaml`.
 3. Extend SKOS trees under `vocabulary/` for new taxonomy terms (add `skos:scopeNote` provenance for every cross-manufacturer `skos:altLabel`); add relationship-level rules to `shapes/relation-shapes.ttl` for new cross-node invariants.
 4. Run the generator, the cross-layer verifier, and `python -m scripts.validate_skos`.
-5. Add positive and negative fixtures for new fields, classes, and relationships; extend `tests/test_regression.py` and `tests/test_semantic_alignment.py` accordingly.
-6. Review generated diffs before committing; perform supported Neo4j integration tests separately.
+5. Regenerate the vocabulary page when `vocabulary/*.ttl` changed: `python -m scripts.generate_vocab_doc`.
+6. Add positive and negative fixtures for new fields, classes, and relationships; extend `tests/test_regression.py` and `tests/test_semantic_alignment.py` accordingly.
+7. Review generated diffs before committing; perform supported Neo4j integration tests separately.
 
 **Known semantic pitfall:** the shared `status` property must not acquire multiple `rdfs:domain` statements that imply unrelated classes. This version avoids that error; a future migration may use `toolStatus` and `recommendationStatus`.
 
@@ -461,6 +474,16 @@ The next milestone is vocabulary-driven catalog ingestion end-to-end: normalize 
 ## Data provenance and safety
 
 Examples are development fixtures and symbolic identifiers, **not authenticated product recommendations**. Never infer actual performance, insert/holder fit, speed/feed/depth values, or equipment safety from the example dataset. Production ingestion should retain source publication, revision, page/table evidence, review status, measurement units, and applicability conditions.
+
+## Troubleshooting
+
+Issues real users have hit, in the order they tend to occur:
+
+- **`cannot import name 'GraphDatabase' from 'neo4j' (unknown location)`** — the generated `neo4j/` constraint directory at the repo root shadows the real driver package when the driver is not installed (bare `import neo4j` resolves to that nameless directory). If you actually need the driver (pilot / online tests), install it (`pip install neo4j`); if you only use the offline pipeline, this error means a test or script expected the driver — the test suite skips cleanly without it, so a collection *error* usually means an outdated checkout.
+- **Tests skipped on your machine but listed in the README as passing** — the live-Neo4j tests skip silently when no server is reachable. Skipped ≠ passing; see the warning in [Quick start](#quick-start). Start the pilot DB and re-run to exercise them.
+- **`UnicodeDecodeError` / mojibake when reading `reports/verification.json` or examples on Windows** — the repo is UTF-8 throughout; ensure your reader/editor uses UTF-8 (the project writes all files with explicit `encoding='utf-8'`). A legacy GBK-locale default is the usual culprit.
+- **`Neo4j ready` never appears / port conflict when starting the pilot DB** — another local Neo4j is probably holding the ports. Override them: `NEO4J_HTTP_PORT=7475 NEO4J_BOLT_PORT=7689 bash pilot/run_neo4j.sh`, and point the pilot at it via `NEO4J_BOLT_URI` if you changed the bolt port.
+- **`Unresolvable` when validating a `RecommendationRecord` with plain `jsonschema.validate`** — use `validate_recommendation` from `src.validator` instead; see the note in [Using a schema and validating data](#using-a-schema-and-validating-data).
 
 ## Contributing
 
@@ -473,6 +496,8 @@ See [SECURITY.md](SECURITY.md). Please avoid disclosing secrets, customer data, 
 ## Background & acknowledgments
 
 This project began as research on property-graph schema design and was reworked over several years in industry into the ontology-driven foundation you see here. The full personal origin story — the research, the lessons, and the gratitude behind it — is preserved in [`docs/origin.md`](docs/origin.md). It is kept separate so the technical documentation stays concise; the ideas and the intent are part of the project regardless.
+
+**Citing this project:** machine-readable citation metadata lives in [`CITATION.cff`](CITATION.cff) (GitHub renders a "Cite this repository" button from it once issues are enabled).
 
 ## Acknowledgment of standards
 

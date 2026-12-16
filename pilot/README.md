@@ -6,25 +6,33 @@ existing authority layers (OWL semantics / SKOS value-space / `field-registry`
 validation contract / `ontology-neo4j.yaml` projection mapping). The module is
 **additive and non-invasive** — it does not touch `src/`.
 
-## Observed results (29 Oct 2026)
+## What the pilot proves
+
+The offline pilot tests are part of the main regression suite and run in CI
+(see the badge in the root README); the on-graph steps below were verified with
+a local Neo4j 5-community (Docker):
 
 | Step | Outcome |
 | --- | --- |
-| `tests/test_pilot_catalog.py` | 2 passed — positive subgraph valid; negative fixture's 3 error classes rejected (dangling ref, cross-scheme ref, absent relation id) |
-| `tests/test_pilot_project.py` | 2 passed — deterministic Cypher; relation types from mapping; unknown relation raises |
-| Load into Neo4j 5-community (Docker, bolt://localhost:7689) | `LOADED: 12 nodes, 13 relationships`; idempotent re-load stays 12/13 |
+| `tests/test_pilot_catalog.py` | positive subgraph valid; negative fixture's 3 error classes rejected (dangling ref, cross-scheme ref, absent relation id) |
+| `tests/test_pilot_project.py` | deterministic Cypher; relation types from mapping; unknown relation raises |
+| Load into Neo4j 5-community (Docker) | `LOADED: 12 nodes, 13 relationships`; idempotent re-load stays 12/13 |
 | Representative queries | `ALL_QUERIES_PASS` (3/3): series-of-tools traversal, grade→material suitability, evidence-backed recommendation chain |
 
 ## Usage
 
 ```bash
-pip install pyshacl            # if not already present (baseline regression)
+# 0. Prerequisites: the neo4j driver is an OPTIONAL dependency of this project
+#    (the offline pipeline never needs it). Install it for the pilot, plus
+#    pytest if you don't have the dev extra:
+pip install neo4j pytest
 
 # 1. Validate + project (offline, no DB needed)
 python -m pytest tests/test_pilot_catalog.py tests/test_pilot_project.py -q
 
-# 2. Start local Neo4j (uses host ports 7475/7689; 7474/7687 are reserved by
-#    another project's Neo4j on this machine)
+# 2. Start local Neo4j (host ports configurable via NEO4J_HTTP_PORT /
+#    NEO4J_BOLT_PORT, defaults 7475/7689; bolt URI / credentials via
+#    NEO4J_BOLT_URI / NEO4J_USER / NEO4J_PASSWORD)
 bash pilot/run_neo4j.sh
 
 # 3. Load + query

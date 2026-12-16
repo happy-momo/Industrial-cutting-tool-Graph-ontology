@@ -10,7 +10,7 @@
 
 **简体中文** | [English](README.md)
 
-> **项目状态：** v1.4 研究与工程验证基线。约束生成器和离线测试已实现，但尚未达到生产级刀具推荐平台要求
+> **项目状态：** v1.4.x 研究与工程验证基线。约束生成器和离线测试已实现，但尚未达到生产级刀具推荐平台要求
 
 ## 为什么会有这个项目
 
@@ -32,6 +32,7 @@
 - [路线图](#路线图)
 - [二次开发与模型变更流程](#二次开发与模型变更流程)
 - [数据溯源与安全使用](#数据溯源与安全使用)
+- [常见问题排查](#常见问题排查)
 - [贡献与安全](#贡献与安全)
 - [背景与致谢](#背景与致谢)
 - [标准说明](#标准说明)
@@ -192,7 +193,7 @@ flowchart LR
     ISO["MaterialClass.iso_code = P | M | K | N | S | H"] --> MC
 ```
 
-五棵SKOS分类树均为树状结构（以刀具分类为例）：
+五棵SKOS分类树均为树状结构（以刀具分类为例；全部136个概念的双语标签、别名与溯源见 [`docs/vocabulary.md`](docs/vocabulary.md)）：
 
 ```mermaid
 mindmap
@@ -294,14 +295,14 @@ Windows PowerShell：
 安装依赖、生成约束并执行检查：
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -e ".[dev]"    # 元数据 + 运行时依赖 + pytest
 python -m src.generate_constraints
 python -m src.verify_consistency
 python -m scripts.validate_skos
 python -m pytest tests/ -q
 ```
 
-> `pytest`属于开发/测试依赖。如果环境中尚未安装，先运行`python -m pip install pytest`。
+> 更习惯直接用 requirements？`python -m pip install -r requirements.txt` 再加 `python -m pip install pytest` 效果相同——dev 可选依赖只是把它们打包在一起。
 
 > **被跳过（skipped）的测试不等于通过的测试。** 在没有 Neo4j 的机器上，在线测试（载入顺序、关系规则、摄取链路）会静默跳过，此时全绿的运行并未覆盖它们。要跑完整套件，先启动pilot数据库再重跑：
 >
@@ -371,10 +372,16 @@ flowchart LR
 
 ## 端到端试点(`pilot/`)
 
-用于小批量验证本架构能承载真实落地链路`标准化→校验→投影→入库Neo4j→查询`,完全复用既有权威层(OWL/SKOS/字段注册表/`ontology-neo4j.yaml`映射),**且不改动`src/`**。详见[`pilot/README.md`](pilot/README.md)。已验证结果:一个12节点/13关系的子图通过校验、投影为确定可复现Cypher、载入本地Docker的Neo4j 5-community(`bolt://localhost:7689`),并回答3/3个代表性查询(系列遍历、牌号→材料适用性、证据可溯源推荐链)。试点数据为开发fixture,不代表生产产品规格。
+用于小批量验证本架构能承载真实落地链路`标准化→校验→投影→入库Neo4j→查询`,完全复用既有权威层(OWL/SKOS/字段注册表/`ontology-neo4j.yaml`映射),**且不改动`src/`**。详见[`pilot/README.md`](pilot/README.md)。已验证结果:一个12节点/13关系的子图通过校验、投影为确定可复现Cypher、载入本地Docker的Neo4j 5-community,并回答3/3个代表性查询(系列遍历、牌号→材料适用性、证据可溯源推荐链)。试点数据为开发fixture,不代表生产产品规格。
+
+> **前置条件:** `neo4j` 驱动是本项目的*可选*依赖——离线链路完全不需要它,但试点与在线测试需要:
+>
+> ```bash
+> pip install neo4j   # 或: pip install -e ".[neo4j]"
+> ```
 
 ```bash
-bash pilot/run_neo4j.sh        # 启动本地Neo4j(主机端口7475/7689)
+bash pilot/run_neo4j.sh        # 启动本地Neo4j(主机端口可用 NEO4J_HTTP_PORT / NEO4J_BOLT_PORT 调整)
 python -m pilot.load_neo4j     # 校验并载入自洽子图(并校验在线关系不变量)
 python -m pilot.query_neo4j    # 运行代表性查询(应输出 ALL_QUERIES_PASS)
 python -m pilot.verify_neo4j_rules   # 在线关系规则(源自 shapes/relation-shapes.ttl)
@@ -404,9 +411,11 @@ docs/           架构设计与验证分析
 
 五棵SKOS词表（136个概念，含跨厂商别名与溯源）可在自动生成的 [`docs/vocabulary.md`](docs/vocabulary.md) 中浏览；修改 `vocabulary/*.ttl` 后用 `python -m scripts.generate_vocab_doc` 重新生成。
 
+完整设计依据——设计方法、语义建模规范、工程约束与本基线的验证证据——见设计报告：[`docs/design-report.zh-CN.md`](docs/design-report.zh-CN.md)（中文）与 [`docs/Industrial_Cutting_Tool_Ontology_Design_Report_EN.md`](docs/Industrial_Cutting_Tool_Ontology_Design_Report_EN.md)（English）。
+
 ## 测试结果与验证边界
 
-随附验证报告记载：**398项离线检查通过、0项失败**；其中包含原设计文档中出现的8个型号/牌号标识（位于11个实体的文档锚定样本`examples/document-anchored-tool-identifiers.json`中），并通过**77项回归测试**覆盖JSON / SHACL / SKOS 路由、受控词表强制的语义对齐、RecommendationRecord 聚合视图校验以及Neo4j在线关系规则与跨数据集载入顺序。详细信息见[`reports/verification.json`](reports/verification.json)。
+随附验证报告记载：**398项离线检查通过、0项失败**；其中包含原设计文档中出现的8个型号/牌号标识（位于11个实体的文档锚定样本`examples/document-anchored-tool-identifiers.json`中），并通过**完整回归测试套件**（实时计数见上方CI徽章；最近一次统计为78项）覆盖JSON / SHACL / SKOS 路由、受控词表强制的语义对齐、RecommendationRecord 聚合视图校验以及Neo4j在线关系规则与跨数据集载入顺序。详细信息见[`reports/verification.json`](reports/verification.json)。
 
 这些检查仅证明当前**结构约束与离线测试样本**满足既定条件，**不能证明厂商产品规格真实无误**。标识字段来自已有设计材料，并未独立通过厂家手册核实。
 
@@ -418,15 +427,18 @@ docs/           架构设计与验证分析
 - **更深的校验。** 完整 OWL DL 推理器一致性证明、更丰富的结构化 SHACL 规则、`toolStatus`/`recommendationStatus` 拆分、更多的 SHACL-SPARQL 关系规则。
 - **应用集成。** GraphRAG / Agent 查询示例、可复用的查询脚手架、带负载与性能评估的真实厂商加工条件处理。
 
+此外也在关注一些适合新手入手的小项：把`src/validator.py`从已弃用的`jsonschema.RefResolver`迁移到`referencing`库（在任何 jsonschema v5 升级之前完成）、扩充`src/resolve_skos.py`的繁简转换表、为编码敏感路径增加 Windows CI 分支。
+
 下一里程碑是"词表驱动的目录导入"端到端：把采样到的真实目录归一化进 schema、投影到 Neo4j，并对其验证查询。
 
 ## 二次开发与模型变更流程
 
 1. 在`ontology/cutting-tool.owl`中修改实体类和语义属性。
 2. 更新`contract/field-registry.yaml`中的字段校验规则，并同步`mappings/ontology-neo4j.yaml`。
-3. 运行约束生成器及跨层一致性测试。
-4. 为新增功能提供正向与反向测试数据。
-5. 审查生成文件差异；涉及Neo4j时单独执行真实数据库集成测试。
+3. 修改`vocabulary/`下的SKOS词表时，重新生成词表浏览页：`python -m scripts.generate_vocab_doc`。
+4. 运行约束生成器及跨层一致性测试。
+5. 为新增功能提供正向与反向测试数据。
+6. 审查生成文件差异；涉及Neo4j时单独执行真实数据库集成测试。
 
 **已知建模风险：** 不要为多业务共用的`status`属性设置会引发错误推理的多个`rdfs:domain`。当前通过移除共享Domain避免问题；未来可考虑迁移至`toolStatus`和`recommendationStatus`。
 
@@ -435,6 +447,16 @@ docs/           架构设计与验证分析
 ## 数据溯源与安全使用
 
 示例数据用于结构测试，**不代表已经认证的产品推荐**。请勿根据示例推断真实性能、刀具配合、实际切削速度或设备安全性。生产环境数据需要保留资料来源、版本、页码/表格、审核状态、单位以及适用条件。
+
+## 常见问题排查
+
+真实用户踩过的坑，按出现顺序：
+
+- **报错 `cannot import name 'GraphDatabase' from 'neo4j' (unknown location)`** —— 驱动未安装时，仓库根目录生成的 `neo4j/` 约束目录会与真实驱动包**同名遮蔽**（裸 `import neo4j` 解析到那个无名目录）。如果你确实需要驱动（试点/在线测试），安装它（`pip install neo4j`）；如果只用离线链路，测试套件会在无驱动时干净跳过，出现收集*错误*通常说明本地代码是旧版本。
+- **本机测试被跳过，但 README 说它们是通过的** —— 在线 Neo4j 测试在服务器不可达时静默跳过。被跳过≠通过，见[快速开始](#快速开始)的警告。先启动试点数据库再重跑即可覆盖。
+- **Windows 下读取 `reports/verification.json` 或示例出现 `UnicodeDecodeError`/乱码** —— 全仓库均为 UTF-8；请确保读取方/编辑器使用 UTF-8（项目写文件均显式 `encoding='utf-8'`）。常见原因是系统默认编码为 GBK。
+- **启动试点数据库时端口冲突/一直等不到 `Neo4j ready`** —— 多半是另一个本地 Neo4j 占用了端口。用环境变量换端口：`NEO4J_HTTP_PORT=7475 NEO4J_BOLT_PORT=7689 bash pilot/run_neo4j.sh`；若改了 bolt 端口，再用 `NEO4J_BOLT_URI` 指向它。
+- **用裸 `jsonschema.validate` 校验 `RecommendationRecord` 报 `Unresolvable`** —— 请改用 `src.validator` 的 `validate_recommendation`，见 [JSON数据校验示例](#json数据校验示例)一节的说明。
 
 ## 贡献与安全
 
@@ -445,6 +467,8 @@ docs/           架构设计与验证分析
 ## 背景与致谢
 
 本项目始于研究生阶段关于属性图 Schema 设计的研究，后经多年工业实践重构为眼前这套本体驱动的基础。完整的个人缘起——研究经历、感悟与致谢——保留在 [`docs/origin.md`](docs/origin.md)。它被单独存放，是为了让技术文档保持精炼；而这些想法与初衷始终是项目的一部分。
+
+**引用本项目：** 机器可读的引用元数据见 [`CITATION.cff`](CITATION.cff)（启用 Issues 后 GitHub 会据此显示 "Cite this repository" 按钮）。
 
 ## 标准说明
 

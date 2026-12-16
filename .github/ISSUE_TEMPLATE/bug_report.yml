@@ -1,0 +1,66 @@
+name: Bug report
+description: Report something that behaves differently from the documented contract
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report an issue. Before filing, please check
+        that the generated artifacts are in sync — many "wrong validation" reports
+        come from hand-edited files under `schemas/` or `neo4j/` (they are
+        regenerated from `contract/field-registry.yaml` and
+        `mappings/ontology-neo4j.yaml`; run `python -m src.verify_consistency`
+        to regenerate and get a warning if anything diverged).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which area does the issue affect?
+      options:
+        - "Offline validation (src/validator.py, schemas/)"
+        - "SHACL / RDF checks (shapes/, ontology/)"
+        - "SKOS vocabularies / resolve_skos (vocabulary/)"
+        - "Neo4j projection & pilot (pilot/, mappings/, neo4j/)"
+        - "Constraint generation (src/generate_constraints.py, contract/)"
+        - "Documentation"
+        - "Other / not sure"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Include the expected vs. actual behavior. Paste the exact error message.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: |
+        A minimal data snippet plus the command you ran, e.g.
+        `python -m scripts.validate` or `python -m pilot.load_neo4j my-catalog.json`.
+        Please use **anonymized data** — do not paste confidential catalogs,
+        customer data or internal identifiers (see SECURITY.md).
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      description: "`git rev-parse --short HEAD` or the release tag"
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      description: "`python --version`"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-flight checks
+      options:
+        - label: I ran `python -m src.verify_consistency` and the artifacts are in sync (or the warning it printed is part of this report)
+        - label: I am not attaching confidential company data, and no personal/university information is included (per CONTRIBUTING.md)

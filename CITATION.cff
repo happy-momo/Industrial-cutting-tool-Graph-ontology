@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: >-
+  If you use this ontology or its vocabularies in your work, please cite it
+  using the metadata below.
+title: >-
+  Industrial Cutting Tool Ontology: an ontology-driven, validation-first
+  foundation for coherent cutting-tool knowledge graphs
+authors:
+  - name: happy-momo
+    # GitHub handle only — the project keeps personal names out of the
+    # repository per CONTRIBUTING.md. Update if a preferred citation name
+    # should be used instead.
+type: dataset
+version: 1.4.5
+doi: 10.0000/placeholder   # TODO: remove or replace with a real DOI (e.g. Zenodo) when minted
+license: MIT
+repository-code: >-
+  https://github.com/happy-momo/Industrial-cutting-tool-Graph-ontology
+keywords:
+  - ontology
+  - knowledge graph
+  - cutting tools
+  - SKOS
+  - SHACL
+  - Neo4j
+  - manufacturing
+abstract: >-
+  An OWL 2 ontology with five SKOS controlled vocabularies (136 concepts) for
+  heterogeneous industrial cutting-tool catalog data. A field registry
+  generates JSON Schema, SHACL shapes and Neo4j constraints from a single
+  source of truth; controlled classes carry vocabulary-enforced concept
+  references, and a Neo4j property-graph pilot demonstrates the full
+  standardize → validate → project → load → query pipeline.

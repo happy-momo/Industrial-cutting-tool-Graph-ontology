@@ -1,0 +1,44 @@
+name: Feature request
+description: Propose an improvement to the ontology, vocabularies, or tooling
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: What should be improved?
+      options:
+        - "Ontology model (ontology/cutting-tool.owl)"
+        - "SKOS vocabularies — new concepts or aliases (vocabulary/)"
+        - "Field registry / generated contracts (contract/, schemas/)"
+        - "Neo4j mapping or pilot pipeline (pilot/, mappings/)"
+        - "Resolver / normalization (src/resolve_skos.py)"
+        - "Documentation"
+        - "Other"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What can't you express or do today? A concrete (anonymized) example helps a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: |
+        If the change touches the model, say which authority layer owns it:
+        the OWL ontology, the SKOS vocabularies, the field registry, or the
+        Neo4j mapping. Regenerated artifacts (schemas/, neo4j/, generated
+        shapes) must not be hand-edited — changes land in the sources of truth
+        and are regenerated.
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope acknowledgment
+      options:
+        - label: I understand the project is an engineering baseline, not a production recommendation system (README "Project status")
+        - label: My example data is anonymized and contains no confidential company information

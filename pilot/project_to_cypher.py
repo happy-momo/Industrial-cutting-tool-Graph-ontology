@@ -15,7 +15,16 @@ def _esc(value) -> str:
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, (int, float)):
+        if value != value or value in (float("inf"), float("-inf")):
+            raise ValueError(f"non-finite numeric property value: {value!r}")
         return repr(value)
+    if value is None:
+        # A null property must not become the literal string 'None' in the graph.
+        # The registry treats absent and null alike (absent = omitted), so project
+        # neither: callers drop None before reaching here.
+        raise ValueError("null property value: drop the key instead (absent = omitted)")
+    if not isinstance(value, str):
+        raise ValueError(f"non-scalar property value of type {type(value).__name__}: {value!r}")
     return "'" + str(value).replace("\\", "\\\\").replace("'", "\\'") + "'"
 
 

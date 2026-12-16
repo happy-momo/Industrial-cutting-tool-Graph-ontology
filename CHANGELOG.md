@@ -2,6 +2,55 @@
 
 All notable changes to this project should be recorded here. Versions refer to engineering baselines, not production certification.
 
+## [1.4.4-hardening] - Deployment-environment adaptations from the four-level analysis
+
+Follow-ups from the second four-level test pass, targeting the
+deployment/environment boundary rather than core logic:
+
+- `src/verify_consistency.py` now snapshots the byte-deterministic artifacts
+  (`schemas/`, `neo4j/`) before regenerating and warns loudly when regeneration
+  changes an existing file. Previously a hand-edit of a generated artifact was
+  silently overwritten with no signal. The changed paths are also recorded in
+  `reports/verification.json` under `regenerated_artifacts`. `generated-shapes.ttl`
+  is deliberately not tracked (hash-based BNode serialization order; semantics
+  covered by tests).
+- Neo4j connection settings are single-sourced in `pilot/neo4j_config.py`
+  (`NEO4J_BOLT_URI` / `NEO4J_USER` / `NEO4J_PASSWORD` environment variables,
+  defaults unchanged), and `pilot/run_neo4j.sh` host ports are configurable via
+  `NEO4J_HTTP_PORT` / `NEO4J_BOLT_PORT` (defaults 7475/7689 unchanged). The pilot
+  previously hard-coded ports that collide with other local Neo4j instances —
+  on this machine that conflict left all 7 online tests silently skipped.
+- Documentation: READMEs now state that skipped online tests are NOT coverage
+  (start the pilot DB, re-run), clarify the 8-identifiers/11-entities counting
+  convention, and document that generated artifacts must never be hand-edited.
+- Known technical debt (explicit): `src/validator.py` uses the deprecated
+  `jsonschema.RefResolver`. It is scheduled for removal in jsonschema v5; migrate
+  to the `referencing` library before any dependency upgrade beyond 4.x.
+
+## [1.4.3-fixes] - Production-safety defects found by a second four-level test pass
+
+A full unit / module / system / acceptance pass, including live-Neo4j runs and
+a fresh-clone reproduction of the README quick start:
+
+- Fixed `pilot/project_to_cypher.py`: `_esc(None)` produced the literal string `'None'`
+  in the graph (a customer JSON with a null field silently polluted the data), and
+  non-finite / non-scalar property values passed through. All three are now hard errors;
+  null means "drop the key" (absent = omitted, per the registry notes).
+- Fixed `src/validator.py`: NaN / Infinity passed `validate_entity` (`nan > x` is always
+  False, so range-ordering checks were silently disabled and the R2 graph rule would
+  compare garbage). Non-finite values are now rejected for every range pair and for
+  `vc_recommended`. An unknown class name now returns a readable "unknown entity class"
+  error instead of a bare `KeyError`.
+- Fixed `pilot/load_neo4j.py`: an explicit catalog path passed on the command line was
+  silently ignored — the default toy catalog was loaded and reported as success
+  (`LOADED: 12 nodes, 13 relationships`) for data the user never supplied. The CLI now
+  honors the positional path and rejects extra arguments.
+- Documented the `RecommendationRecord` validation entry: the plain
+  `jsonschema.validate` README snippet fails on the record schema (`Unresolvable` — its
+  `$id` joins the relative `$ref`s to the unreachable placeholder namespace). Both READMEs
+  now point to `validate_recommendation` explicitly.
+- Added `tests/test_four_level_probes.py` pinning all of the above.
+
 ## [1.4.2-fixes] - Cross-layer validation defects found by four-level test pass
 
 Defects surfaced by a full unit / module / system / user-completeness test pass (including live-Neo4j runs):

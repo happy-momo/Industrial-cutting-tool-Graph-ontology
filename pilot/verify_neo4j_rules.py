@@ -8,9 +8,7 @@ import sys
 from neo4j import GraphDatabase
 
 from pilot.neo4j_rules import run_rules, all_pass
-
-URI = "bolt://localhost:7689"
-AUTH = ("neo4j", "pilotsecret")
+from pilot.neo4j_config import BOLT_URI as URI, AUTH
 
 
 def main(argv: list[str] | None = None) -> int:

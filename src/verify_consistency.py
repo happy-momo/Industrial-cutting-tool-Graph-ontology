@@ -6,8 +6,34 @@ from pyshacl import validate
 from jsonschema import Draft202012Validator
 from src.generate_constraints import generate,load,fields_for,ROOT,CT
 
+# Byte-deterministic generated artifacts. generated-shapes.ttl is NOT tracked:
+# its anonymous SHACL property nodes serialize in hash-based BNode order, so
+# two semantically identical runs differ byte-wise (documented in CI).
+_TRACKED_ARTIFACT_DIRS=('schemas','neo4j')
+
+def _snapshot_artifacts():
+ snap={}
+ for d in _TRACKED_ARTIFACT_DIRS:
+  for p in sorted((ROOT/d).glob('*')):
+   if p.is_file():snap[str(p.relative_to(ROOT))]=p.read_bytes()
+ return snap
+
 def test_all():
- summary=generate(); reg,m=load(); owl=Graph().parse(ROOT/'ontology/cutting-tool.owl',format='xml'); shapes=Graph().parse(ROOT/'shapes/generated-shapes.ttl',format='turtle')
+ # Snapshot BEFORE regenerating: if the checked-in artifacts diverge from what
+ # the sources produce, the regeneration below silently overwrites hand-edits.
+ # Surface that loudly instead — a user who edits schemas/ or neo4j/ directly
+ # (instead of the registry/mapping sources) must be told their change is gone.
+ pre=_snapshot_artifacts()
+ summary=generate()
+ post=_snapshot_artifacts()
+ regenerated=sorted(k for k in post if pre.get(k)!=post[k])
+ if regenerated:
+  print('WARNING: the following generated artifacts changed during verification')
+  print('         (if you hand-edited them, your edits were overwritten —')
+  print('          the sources of truth are contract/field-registry.yaml and')
+  print('          mappings/ontology-neo4j.yaml):')
+  for k in regenerated:print('           - '+k)
+ reg,m=load(); owl=Graph().parse(ROOT/'ontology/cutting-tool.owl',format='xml'); shapes=Graph().parse(ROOT/'shapes/generated-shapes.ttl',format='turtle')
  errors=[];passed=0
  def check(cond,msg):
   nonlocal passed
@@ -48,7 +74,7 @@ def test_all():
   check((CT[rel['name']],RDF.type,OWL.ObjectProperty) in owl,'OWL relationship missing '+rel['name'])
  # JSON negative test
  bad={'id':'bad','name':'invalid label','model':'bad','status':'unknown','ic':-1};schema=json.loads((ROOT/'schemas/Insert.schema.json').read_text(encoding='utf-8'));check(not Draft202012Validator(schema).is_valid(bad),'JSON should reject negative ic')
- status='PASS' if not errors else 'FAIL';result={'status':status,'checks':passed,'failed':len(errors),'issues':errors,'generator':summary,'document_identifier_samples':record_results,'shacl_positive':bool(a),'shacl_document_samples':bool(doc_ok),'shacl_negative_rejected':not bool(b),'neo4j_runtime':'NOT_RUN_NO_SERVER','owl_dl_reasoner':'NOT_RUN','data_source_class':'user_document_identifiers_without_independent_catalog_verification'}
+ status='PASS' if not errors else 'FAIL';result={'status':status,'checks':passed,'failed':len(errors),'issues':errors,'generator':summary,'regenerated_artifacts':regenerated,'document_identifier_samples':record_results,'shacl_positive':bool(a),'shacl_document_samples':bool(doc_ok),'shacl_negative_rejected':not bool(b),'neo4j_runtime':'NOT_RUN_NO_SERVER','owl_dl_reasoner':'NOT_RUN','data_source_class':'user_document_identifiers_without_independent_catalog_verification'}
  (ROOT/'reports/verification.json').parent.mkdir(exist_ok=True)
  (ROOT/'reports/verification.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
  print(json.dumps({'status':status,'checks':passed,'failures':errors[:15],'sample_count':len(records),'shacl_positive':bool(a),'shacl_negative_rejected':not bool(b)},ensure_ascii=False))

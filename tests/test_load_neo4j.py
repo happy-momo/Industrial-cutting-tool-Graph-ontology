@@ -16,8 +16,7 @@ from pilot.load_neo4j import main as load_main
 
 ROOT = Path(__file__).resolve().parents[1]
 
-URI = "bolt://localhost:7689"
-AUTH = ("neo4j", "pilotsecret")
+from pilot.neo4j_config import BOLT_URI as URI, AUTH
 
 TOY = ROOT / "pilot" / "toy-catalog.json"
 DOC = ROOT / "examples" / "document-anchored-tool-identifiers.json"

@@ -46,12 +46,24 @@ def _feed_unit_errors(data):
     return []
 
 def validate_entity(cls,data):
+ if cls+'.schema.json' not in SCHEMAS:return [f'unknown entity class {cls!r} (no generated schema)']
  schema=SCHEMAS[cls+'.schema.json']
  errors=[e.message for e in Draft202012Validator(schema).iter_errors(data)]
  for low,high in [('vc_min','vc_max'),('feed_min','feed_max'),('ap_min','ap_max'),('hardness_min','hardness_max')]:
-  if low in data and high in data and data[low]>data[high]:errors.append(f'{low} must not exceed {high}')
+  lo,hi=data.get(low),data.get(high)
+  # NaN/Infinity are not representable values in a catalog: reject them here.
+  # (NaN poisons the cross-field comparisons below — nan > x is always False —
+  # and would silently disable the R2 rule on the graph.)
+  for label,v in ((low,lo),(high,hi)):
+   if isinstance(v,float) and (v!=v or v in (float('inf'),float('-inf'))):
+    errors.append(f'{label} must be a finite number')
+  if lo is not None and hi is not None and not isinstance(lo,bool) and not isinstance(hi,bool) and lo>hi:
+   errors.append(f'{low} must not exceed {high}')
  if cls=='CuttingParam':
-  if all(k in data for k in ('vc_min','vc_max','vc_recommended')) and not data['vc_min']<=data['vc_recommended']<=data['vc_max']:errors.append('vc_recommended outside range')
+  rec=data.get('vc_recommended')
+  if isinstance(rec,float) and (rec!=rec or rec in (float('inf'),float('-inf'))):
+   errors.append('vc_recommended must be a finite number')
+  elif all(k in data for k in ('vc_min','vc_max','vc_recommended')) and not data['vc_min']<=data['vc_recommended']<=data['vc_max']:errors.append('vc_recommended outside range')
   errors += _feed_unit_errors(data)
  errors += _concept_ref_errors(cls,data)
  return errors

@@ -70,8 +70,7 @@ def test_offline_validator_and_online_r4_share_the_table():
 # On-graph integration (requires the running pilot Neo4j at bolt://localhost:7689;
 # skipped when the server is not reachable so DB-less CI stays green).
 # ---------------------------------------------------------------------------
-URI = "bolt://localhost:7689"
-AUTH = ("neo4j", "pilotsecret")
+from pilot.neo4j_config import BOLT_URI as URI, AUTH
 
 
 @pytest.fixture(scope="module")

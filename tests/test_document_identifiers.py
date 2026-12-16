@@ -10,8 +10,7 @@ from neo4j import GraphDatabase
 
 ROOT = Path(__file__).resolve().parents[1]
 
-URI = "bolt://localhost:7689"
-AUTH = ("neo4j", "pilotsecret")
+from pilot.neo4j_config import BOLT_URI as URI, AUTH
 
 
 @pytest.fixture(scope="module")

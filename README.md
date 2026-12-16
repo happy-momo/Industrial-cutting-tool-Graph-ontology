@@ -302,7 +302,14 @@ python -m pytest tests/ -q
 
 > `pytest` is a development/test dependency. If it is not installed, run `python -m pip install pytest` before the final command.
 
-The generator updates `schemas/`, `shapes/generated-shapes.ttl`, and the two `neo4j/*constraints.cypher` files. The verifier writes `reports/verification.json`.
+> **Skipped tests are not passing tests.** The live-Neo4j tests (load order, relationship rules, ingestion) skip silently when no server is reachable, so a green run on a DB-less machine does not cover them. To exercise the full suite, start the pilot database first and re-run:
+>
+> ```bash
+> bash pilot/run_neo4j.sh        # Docker; ports configurable via NEO4J_HTTP_PORT / NEO4J_BOLT_PORT
+> python -m pytest tests/ -q     # the online tests now run instead of skipping
+> ```
+
+The generator updates `schemas/`, `shapes/generated-shapes.ttl`, and the two `neo4j/*constraints.cypher` files. The verifier writes `reports/verification.json`; it also warns when regeneration changed an existing artifact (a hand-edited file in `schemas/` or `neo4j/` would otherwise be silently overwritten — the sources of truth are the registry and the mapping, never the generated outputs).
 
 ## Using a schema and validating data
 
@@ -320,6 +327,13 @@ print('Valid')
 ```
 
 For RDF integrity checks, refer to `src/verify_consistency.py`, which invokes `pyshacl` with the generated Shacl shapes and the ontology graph. For cross-field recommendation checks (range ordering, recommended-speed bounds, `feed_type`/`feed_unit` consistency), see `src/validator.py`. Relationship-level integrity (evidence traceability, insert/holder mounting contract, in-range recommended speeds, unit consistency) is expressed as SHACL rules in `shapes/relation-shapes.ttl`; pass both generated and relation shapes to `pyshacl` for full closed-world enforcement.
+
+> **Validating a `RecommendationRecord`:** the record schema carries an `$id` and relative `$ref`s, so the plain `jsonschema.validate(instance, schema)` snippet above fails on it (`Unresolvable`). Use the application entry instead — it resolves every `$ref` offline and adds the scope/material-target checks:
+>
+> ```python
+> from src.validator import validate_recommendation
+> errors = validate_recommendation(record)   # [] means valid
+> ```
 
 The controlled classification vocabularies under `vocabulary/` are validated for RDF/SKOS well-formedness, and every `concept_ref` used by examples is resolved against them (an unresolved reference fails the check):
 
@@ -415,7 +429,7 @@ docs/            Design decisions, validation boundaries, and analysis
 
 ## Current verification baseline
 
-The packaged verification run reports **398 successful offline checks with zero failures**, covers **8 identifier records** selected from the underlying design examples, and passes **69 regression tests** across the JSON / SHACL / SKOS routes, vocabulary-enforced semantic alignment, RecommendationRecord aggregate-view validation, and the live-Neo4j relationship rules and cross-dataset load-order checks. See [`reports/verification.json`](reports/verification.json) for the exact recorded results. These checks **do not establish product-specification accuracy** — the identifier examples reflect recorded strings, not independently verified manufacturer datasheets.
+The packaged verification run reports **398 successful offline checks with zero failures**, covers the **8 tool/grade identifiers recorded in the 11-entity document-anchored sample** (`examples/document-anchored-tool-identifiers.json`), and passes **77 regression tests** across the JSON / SHACL / SKOS routes, vocabulary-enforced semantic alignment, RecommendationRecord aggregate-view validation, and the live-Neo4j relationship rules and cross-dataset load-order checks. See [`reports/verification.json`](reports/verification.json) for the exact recorded results. These checks **do not establish product-specification accuracy** — the identifier examples reflect recorded strings, not independently verified manufacturer datasheets.
 
 ## Roadmap
 

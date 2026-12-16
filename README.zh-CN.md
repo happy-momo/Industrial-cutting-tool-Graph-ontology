@@ -301,7 +301,14 @@ python -m pytest tests/ -q
 
 > `pytest`属于开发/测试依赖。如果环境中尚未安装，先运行`python -m pip install pytest`。
 
-生成器更新`schemas/`、`shapes/generated-shapes.ttl`及`neo4j/`下的约束文件。验证器将结果写入`reports/verification.json`。
+> **被跳过（skipped）的测试不等于通过的测试。** 在没有 Neo4j 的机器上，在线测试（载入顺序、关系规则、摄取链路）会静默跳过，此时全绿的运行并未覆盖它们。要跑完整套件，先启动pilot数据库再重跑：
+>
+> ```bash
+> bash pilot/run_neo4j.sh        # Docker；端口可用 NEO4J_HTTP_PORT / NEO4J_BOLT_PORT 环境变量调整
+> python -m pytest tests/ -q     # 在线测试此时会真实执行而非跳过
+> ```
+
+生成器更新`schemas/`、`shapes/generated-shapes.ttl`及`neo4j/`下的约束文件。验证器将结果写入`reports/verification.json`；当重新生成改变了已有产物时验证器会给出警告——直接手改`schemas/`或`neo4j/`下的文件会被静默覆盖，修改应落在权威源（`contract/field-registry.yaml`与`mappings/ontology-neo4j.yaml`），生成物永远不要手改。
 
 ## JSON数据校验示例
 
@@ -319,6 +326,13 @@ print('Valid')
 ```
 
 RDF及SHACL测试请参考`src/verify_consistency.py`；涉及跨字段规则的辅助校验见`src/validator.py`。关系级别的完整性约束（数据溯源、刀片/刀杆配合契约、推荐速度范围内、进给单位一致性）以SHACL规则形式写在`shapes/relation-shapes.ttl`；如需完整的闭世界校验，请将生成形状与关系形状一起交给`pyshacl`。
+
+> **校验`RecommendationRecord`：** 该记录模式带`$id`且使用相对`$ref`，上面那段通用的`jsonschema.validate(instance, schema)`示例对它会直接失败（`Unresolvable`）。请使用应用层入口——它离线解析全部`$ref`，并附带scope/material目标检查：
+>
+> ```python
+> from src.validator import validate_recommendation
+> errors = validate_recommendation(record)   # 返回空列表即有效
+> ```
 
 `vocabulary/`下的受控分类词表可通过以下命令校验RDF/SKOS合法性与完整性——包括校验示例中使用的每个`concept_ref`都能解析到真实概念（存在未解析引用即判定失败）：
 
@@ -388,7 +402,7 @@ docs/           架构设计与验证分析
 
 ## 测试结果与验证边界
 
-随附验证报告记载：**398项离线检查通过、0项失败**；其中包含原设计文档中出现的8个型号/牌号标识，并通过**69项回归测试**覆盖JSON / SHACL / SKOS 路由、受控词表强制的语义对齐、RecommendationRecord 聚合视图校验以及Neo4j在线关系规则与跨数据集载入顺序。详细信息见[`reports/verification.json`](reports/verification.json)。
+随附验证报告记载：**398项离线检查通过、0项失败**；其中包含原设计文档中出现的8个型号/牌号标识（位于11个实体的文档锚定样本`examples/document-anchored-tool-identifiers.json`中），并通过**77项回归测试**覆盖JSON / SHACL / SKOS 路由、受控词表强制的语义对齐、RecommendationRecord 聚合视图校验以及Neo4j在线关系规则与跨数据集载入顺序。详细信息见[`reports/verification.json`](reports/verification.json)。
 
 这些检查仅证明当前**结构约束与离线测试样本**满足既定条件，**不能证明厂商产品规格真实无误**。标识字段来自已有设计材料，并未独立通过厂家手册核实。
 

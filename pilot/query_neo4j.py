@@ -3,8 +3,7 @@ from __future__ import annotations
 
 from neo4j import GraphDatabase
 
-URI = "bolt://localhost:7689"
-AUTH = ("neo4j", "pilotsecret")
+from pilot.neo4j_config import BOLT_URI as URI, AUTH
 
 
 def query(driver, cypher: str, **params):

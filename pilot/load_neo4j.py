@@ -2,19 +2,28 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 from neo4j import GraphDatabase
 
 from pilot.project_to_cypher import project_to_cypher
 from pilot.validate_catalog import load_mapping, validate_catalog
+from pilot.neo4j_config import BOLT_URI as URI, AUTH  # re-exported for tests
 
 ROOT = Path(__file__).resolve().parents[1]
-URI = "bolt://localhost:7689"
-AUTH = ("neo4j", "pilotsecret")
 
 
-def main(data_path: str = str(ROOT / "pilot/toy-catalog.json")) -> int:
+def main(data_path: str | None = None) -> int:
+    # CLI position argument wins (python -m pilot.load_neo4j <catalog.json>);
+    # previously an argument was silently ignored and the default toy catalog
+    # was loaded instead — reporting success for data the user never supplied.
+    if data_path is None:
+        argv = [a for a in sys.argv[1:] if a != "--help"]
+        if len(argv) > 1 or "--help" in sys.argv[1:]:
+            print("usage: python -m pilot.load_neo4j [catalog.json]")
+            return 2
+        data_path = argv[0] if argv else str(ROOT / "pilot/toy-catalog.json")
     data = json.loads(Path(data_path).read_text(encoding="utf-8"))
     reg, mapping = load_mapping()
     ok, errors = validate_catalog(data)

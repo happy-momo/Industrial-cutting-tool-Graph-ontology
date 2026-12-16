@@ -21,10 +21,13 @@ v:parting-grooving-parameter a skos:Concept ;
 v:threading-parameter a skos:Concept ;
     skos:prefLabel "螺纹加工切削参数"@zh ; skos:broader v:turning-parameter ; skos:inScheme v:scheme .
 
-# 常见切削量维度（供索引与检索使用）
+# 常见切削量维度（供索引与检索使用；链接到按加工方式组织的树）
 v:cutting-speed a skos:Concept ;
-    skos:prefLabel "切削速度"@zh ; skos:inScheme v:scheme .
+    skos:prefLabel "切削速度"@zh ; skos:inScheme v:scheme ;
+    skos:broader v:turning-parameter, v:milling-parameter, v:hole-making-parameter .
 v:feed-rate a skos:Concept ;
-    skos:prefLabel "进给量"@zh ; skos:inScheme v:scheme .
+    skos:prefLabel "进给量"@zh ; skos:inScheme v:scheme ;
+    skos:broader v:turning-parameter, v:milling-parameter, v:hole-making-parameter .
 v:depth-of-cut a skos:Concept ;
-    skos:prefLabel "切削深度"@zh ; skos:inScheme v:scheme .
+    skos:prefLabel "切削深度"@zh ; skos:inScheme v:scheme ;
+    skos:broader v:turning-parameter, v:hole-making-parameter .

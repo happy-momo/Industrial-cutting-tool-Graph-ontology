@@ -1,0 +1,7 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or usage help
+    url: https://github.com/happy-momo/Industrial-cutting-tool-Graph-ontology/discussions
+    about: >
+      Please check the README quick start and the validation-boundary notes first;
+      if those don't answer it, open a discussion instead of a bug report.

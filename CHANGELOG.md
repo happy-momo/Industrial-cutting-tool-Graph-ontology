@@ -2,6 +2,36 @@
 
 All notable changes to this project should be recorded here. Versions refer to engineering baselines, not production certification.
 
+## [1.4.5-oss] - Open-source readiness baseline
+
+Repository-infrastructure work so the project is installable, citable and
+contributable; no validation behavior changed.
+
+- Added `pyproject.toml` (PEP 621): project metadata, dependency ranges,
+  `[project.optional-dependencies]` (`neo4j` for the pilot driver, `dev` for
+  pytest) and pytest config. `pip install -e .` now validates metadata; the
+  repo ships as artifacts + tooling, so `packages = []` is intentional.
+- CI now runs a Python 3.10 / 3.11 / 3.12 matrix (previously 3.11 only).
+- Replaced the stale hand-written "tests: N passing" badge with the dynamic
+  CI workflow badge in both READMEs (the static number had drifted from the
+  actual suite and would keep rotting).
+- Added contributor infrastructure: issue templates (bug / feature, YAML
+  forms with the "verify artifacts are in sync" pre-flight check and the
+  anonymized-data rule), a PR template whose checklist centers on
+  regenerate-don't-hand-edit, and a Discussions contact link.
+- Added `CITATION.cff` (v1.2.0) so the project is citable; DOI is a marked
+  placeholder until one is minted (e.g. via Zenodo).
+- Renamed `docs/工业刀具知识图谱本体设计报告.md` → `docs/design-report.zh-CN.md`
+  (URL-safe filename; no inbound links existed).
+- Added `scripts/generate_vocab_doc.py` and the generated `docs/vocabulary.md`:
+  a browsable bilingual view of the five SKOS trees (labels, aliases,
+  `skos:scopeNote` provenance, hierarchy). Regenerate after vocabulary
+  changes; never hand-edit. The generator surfaced that the three cutting
+  quantity concepts (切削速度/进给量/切削深度) had no `skos:broader` link — they
+  are now attached to the process-parameter branches, so the tree renders
+  without orphans.
+- Tagged `v1.4.4` (annotated) as the first referenceable release point.
+
 ## [1.4.4-hardening] - Deployment-environment adaptations from the four-level analysis
 
 Follow-ups from the second four-level test pass, targeting the
@@ -115,6 +145,7 @@ Initial end-to-end validation that the architecture carries a real repository pi
 
 ## 中文说明
 
+- **v1.4.5：** 开源就绪度基线（不改变校验行为）：新增 `pyproject.toml`（PEP 621 元数据、依赖区间、可选依赖 `neo4j`/`dev`、pytest 配置，`pip install -e .` 可用）；CI 升级为 Python 3.10/3.11/3.12 矩阵；README 徽章改为动态 CI 徽章（原手写"tests: 69 passing"数字早已失真）；新增 issue/PR 模板（含"生成物是否与权威源同步"预检与匿名化数据要求）；新增 `CITATION.cff`（DOI 为占位符）；中文设计报告更名为 `docs/design-report.zh-CN.md`；新增 `scripts/generate_vocab_doc.py` 与自动生成的 `docs/vocabulary.md` 双语词表浏览页（生成器暴露出切削速度/进给量/切削深度三个概念缺 `skos:broader` 链接，已补挂到工艺参数分支）；打首个可引用 tag `v1.4.4`。
 - **v1.4.2：** 四层测试（单元/模块/系统/用户完整性，含 Neo4j 在线运行）发现并修复的跨层校验缺陷：修复 `validate_recommendation` 的 RefResolver store 键位（此前离线必失败并回退网络抓取占位命名空间）；修复 `examples/example.ttl` 的 `conceptRef` 写法（IRI→字符串字面量，与契约/JSON摄取路径一致）；`pilot/load_neo4j.py` 改为自含式载入（先删自身 id 再 MERGE，任意载入顺序幂等，跨数据集 id 复用不再 ConstraintError）；`src/` 全部写文件显式 `encoding='utf-8'`（修复中文 Windows 下 verification.json 变 GBK）；新增 RecommendationRecord 与跨数据集载入顺序回归测试；文档数字同步（398 项离线检查、69 项回归测试、5 条在线关系规则）。
 - **v1.4：** 打通「SKOS受控词表 ↔ 实例校验」闭环：受控类 ToolType/ProcessMethod/MaterialClass 现必须携带 `concept_ref` 指向其绑定词表的真实概念（自动落入 JSON Schema/SHACL 并由应用校验强制）；新增 `src/resolve_skos.py` 归一化层，将厂商别名（ISO车削、整体硬质合金铣刀）还原为规范概念 URI，并把跨词表/跨分支歧义显式暴露给人工复核而非擅自猜测；为每条跨厂商对齐补 `skos:scopeNote` 溯源；`validate_skos` 新增「未解析 concept_ref 即失败」与「歧义词表项告警」；新增语义对齐回归测试。
 - **v1.3：** 将SKOS词表扩展为论文中的五棵分类树并加入跨厂商别名；新增关系级SHACL规则与进给单位一致性校验；补回回归测试与SKOS校验脚本；加入MIT许可证、.gitignore与CI；并明确RecommendationRecord为聚合视图而非OWL类。

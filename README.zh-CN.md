@@ -5,7 +5,7 @@
 ![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)
 ![python: 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 ![status: engineering baseline](https://img.shields.io/badge/status-engineering%20baseline-orange.svg)
-![tests: 69 passing](https://img.shields.io/badge/tests-69%20passing-brightgreen.svg)
+[![CI](https://github.com/happy-momo/Industrial-cutting-tool-Graph-ontology/actions/workflows/ci.yml/badge.svg)](https://github.com/happy-momo/Industrial-cutting-tool-Graph-ontology/actions/workflows/ci.yml)
 ![PRs: welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)
 
 **简体中文** | [English](README.md)
@@ -269,6 +269,8 @@ graph TD
 - Python依赖见 [`requirements.txt`](requirements.txt)
 - 离线生成和验证**不需要**Neo4j服务器；部署和实际数据库验证需要独立准备适配版本、权限及数据库实例
 
+项目同时提供 PEP 621 元数据（`pyproject.toml`）：`pip install -e .` 可校验元数据并注册依赖区间。本仓库以「产物+工具」形态交付而非 PyPI 库，下文的入口命令仍需在仓库根目录执行。
+
 ## 快速开始
 
 在项目根目录执行：
@@ -399,6 +401,8 @@ tests/           回归测试与无效数据样本
 reports/         测试结果
 docs/           架构设计与验证分析
 ```
+
+五棵SKOS词表（136个概念，含跨厂商别名与溯源）可在自动生成的 [`docs/vocabulary.md`](docs/vocabulary.md) 中浏览；修改 `vocabulary/*.ttl` 后用 `python -m scripts.generate_vocab_doc` 重新生成。
 
 ## 测试结果与验证边界
 

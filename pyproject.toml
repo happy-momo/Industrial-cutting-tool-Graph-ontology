@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cutting-tool-ontology"
+version = "1.4.4"
+description = "Ontology-driven, validation-first foundation for coherent cutting-tool knowledge graphs (OWL + SKOS + JSON Schema/SHACL/Neo4j constraints)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = [
+    "ontology", "knowledge-graph", "cutting-tool", "SKOS", "SHACL",
+    "neo4j", "manufacturing", "controlled-vocabulary", "OWL",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Manufacturing",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Other/Nonlisted Topic :: Industrial Application",
+]
+dependencies = [
+    "rdflib>=7.0,<9",
+    "pyshacl>=0.27,<1",
+    "jsonschema>=4.0,<5",
+    "PyYAML>=6.0,<7",
+]
+
+[project.optional-dependencies]
+# Only the pilot's Neo4j loader/querier needs the driver; the offline
+# generators, validator and tests do not.
+neo4j = ["neo4j>=5.0,<6"]
+dev = [
+    "pytest>=7.0",
+    "neo4j>=5.0,<6",
+]
+
+[tool.setuptools]
+# This is a tooling/data repository, not a library to pip-install from PyPI:
+# the value ships in the TTL/YAML/contract artifacts, which setuptools cannot
+# package as importable modules. Explicitly declare no packages so
+# `pip install -e .` validates metadata without pretending to build a lib.
+packages = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

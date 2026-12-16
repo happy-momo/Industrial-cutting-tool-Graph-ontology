@@ -5,7 +5,7 @@
 ![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)
 ![python: 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 ![status: engineering baseline](https://img.shields.io/badge/status-engineering%20baseline-orange.svg)
-![tests: 69 passing](https://img.shields.io/badge/tests-69%20passing-brightgreen.svg)
+[![CI](https://github.com/happy-momo/Industrial-cutting-tool-Graph-ontology/actions/workflows/ci.yml/badge.svg)](https://github.com/happy-momo/Industrial-cutting-tool-Graph-ontology/actions/workflows/ci.yml)
 ![PRs: welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)
 
 [简体中文](README.zh-CN.md) | **English**
@@ -270,6 +270,8 @@ graph TD
 - See [`requirements.txt`](requirements.txt) for all Python dependencies.
 - A Neo4j server is **not** needed for offline generation and verification. Live database use requires a separately provisioned compatible server and permissions.
 
+The project also ships PEP 621 metadata (`pyproject.toml`): `pip install -e .` validates the metadata and registers the dependency ranges. This is an artifact-and-tooling repository rather than a PyPI library, so the entry points still run from the repository root as shown below.
+
 ## Quick start
 
 From the repository root:
@@ -426,6 +428,8 @@ tests/           Regression and negative test cases
 reports/         Verification results
 docs/            Design decisions, validation boundaries, and analysis
 ```
+
+The five SKOS vocabularies (136 concepts with cross-manufacturer aliases and provenance) are browsable in the generated [`docs/vocabulary.md`](docs/vocabulary.md); regenerate it with `python -m scripts.generate_vocab_doc` after changing `vocabulary/*.ttl`.
 
 ## Current verification baseline
 

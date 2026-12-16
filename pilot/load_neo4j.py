@@ -5,11 +5,30 @@ import json
 import sys
 from pathlib import Path
 
-from neo4j import GraphDatabase
-
 from pilot.project_to_cypher import project_to_cypher
 from pilot.validate_catalog import load_mapping, validate_catalog
 from pilot.neo4j_config import BOLT_URI as URI, AUTH  # re-exported for tests
+
+# The neo4j driver is an OPTIONAL dependency (pyproject `[neo4j]` extra) and
+# must not be imported at module top level: the generated neo4j/ constraint
+# directory at the repo root shadows the real package when the driver is not
+# installed (bare `import neo4j` resolves to a nameless namespace package),
+# which broke test collection on DB-less environments (CI). The driver is
+# imported inside main() instead. Offline users (validation/projection only)
+# never need it.
+GraphDatabase = None  # bound lazily inside main(); kept for the re-export path
+
+
+def _driver_class():
+    global GraphDatabase
+    import neo4j  # may resolve to the shadowing namespace package
+    if not hasattr(neo4j, "GraphDatabase"):
+        raise ImportError(
+            "the neo4j driver is not installed — install it with "
+            "`pip install 'cutting-tool-ontology[neo4j]'` or `pip install neo4j`"
+        )
+    GraphDatabase = neo4j.GraphDatabase
+    return GraphDatabase
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,6 +50,7 @@ def main(data_path: str | None = None) -> int:
         print("\n".join(errors))
         return 1
     cypher = project_to_cypher(data, reg, mapping)
+    GraphDatabase = _driver_class()
     with GraphDatabase.driver(URI, auth=AUTH) as driver:
         driver.verify_connectivity()
         # Self-contained load: drop THIS dataset's ids first. Two different

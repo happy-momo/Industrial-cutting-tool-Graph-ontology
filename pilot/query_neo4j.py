@@ -1,9 +1,24 @@
 """Representative queries against the loaded toy graph. Ends non-zero if any fails."""
 from __future__ import annotations
 
-from neo4j import GraphDatabase
-
 from pilot.neo4j_config import BOLT_URI as URI, AUTH
+
+# The neo4j driver is an OPTIONAL dependency; the generated neo4j/ constraint
+# directory at the repo root shadows the real package when it is not installed.
+# Import lazily so the failure is a readable hint instead of "unknown location".
+GraphDatabase = None
+
+
+def _driver_class():
+    global GraphDatabase
+    import neo4j
+    if not hasattr(neo4j, "GraphDatabase"):
+        raise ImportError(
+            "the neo4j driver is not installed — install it with "
+            "`pip install 'cutting-tool-ontology[neo4j]'` or `pip install neo4j`"
+        )
+    GraphDatabase = neo4j.GraphDatabase
+    return GraphDatabase
 
 
 def query(driver, cypher: str, **params):
@@ -13,6 +28,7 @@ def query(driver, cypher: str, **params):
 
 def main() -> int:
     checks = []
+    _driver_class()
     with GraphDatabase.driver(URI, auth=AUTH) as driver:
         # Q1 series-of-tools (catalog traversal, tool under a product series)
         r1 = query(driver, "MATCH (t:Tool)-[:IN_SERIES]->(s:ProductSeries {id:$sid}) RETURN t.id",

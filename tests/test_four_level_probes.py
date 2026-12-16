@@ -72,6 +72,9 @@ def test_unknown_class_gives_readable_error():
 # --- D3: pilot loader honors an explicit catalog path --------------------
 def test_loader_loads_the_requested_catalog(tmp_path):
     pytest.importorskip("neo4j")
+    import neo4j
+    if not hasattr(neo4j, "GraphDatabase"):
+        pytest.skip("neo4j driver not installed (repo neo4j/ dir shadows the name)")
     from pilot.load_neo4j import main as load_main
     doc = ROOT / "examples" / "document-anchored-tool-identifiers.json"
     # pass the doc-anchored sample explicitly: rc 0, and its provenance

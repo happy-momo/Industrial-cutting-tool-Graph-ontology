@@ -6,20 +6,30 @@ from pilot.validate_catalog import validate_catalog, load_mapping
 from pilot.project_to_cypher import project_to_cypher
 
 import pytest
-from neo4j import GraphDatabase
 
 ROOT = Path(__file__).resolve().parents[1]
 
 from pilot.neo4j_config import BOLT_URI as URI, AUTH
 
+# The generated neo4j/ constraint directory at the repo root shadows the real
+# `neo4j` driver package when the driver is not installed (bare `import neo4j`
+# resolves to that nameless namespace package). Import lazily from inside the
+# fixture so DB-less environments (CI) skip cleanly instead of erroring.
+GraphDatabase = None
+
 
 @pytest.fixture(scope="module")
 def driver():
+    global GraphDatabase
     try:
+        import neo4j  # may resolve to the shadowing namespace package
+        if not hasattr(neo4j, "GraphDatabase"):
+            raise ImportError("the neo4j driver is not installed")
+        GraphDatabase = neo4j.GraphDatabase
         d = GraphDatabase.driver(URI, auth=AUTH)
         d.verify_connectivity()
     except Exception:
-        pytest.skip("Neo4j not reachable; online ingestion test skipped")
+        pytest.skip("neo4j driver not installed or server not reachable; online ingestion test skipped")
         return None
     yield d
     d.close()

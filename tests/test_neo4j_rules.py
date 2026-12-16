@@ -1,6 +1,5 @@
 """Rule definitions mirror the four relationship-level SHACL rules in
 shapes/relation-shapes.ttl, expressed as violation-detecting Cypher."""
-from neo4j import GraphDatabase
 import pytest
 
 from pilot.neo4j_rules import RULES
@@ -72,14 +71,25 @@ def test_offline_validator_and_online_r4_share_the_table():
 # ---------------------------------------------------------------------------
 from pilot.neo4j_config import BOLT_URI as URI, AUTH
 
+# The generated neo4j/ constraint directory at the repo root shadows the real
+# `neo4j` driver package when the driver is not installed (bare `import neo4j`
+# resolves to that nameless namespace package). Import lazily from inside the
+# fixture so DB-less environments (CI) skip cleanly instead of erroring.
+GraphDatabase = None
+
 
 @pytest.fixture(scope="module")
 def driver():
+    global GraphDatabase
     try:
+        import neo4j  # may resolve to the shadowing namespace package
+        if not hasattr(neo4j, "GraphDatabase"):
+            raise ImportError("the neo4j driver is not installed")
+        GraphDatabase = neo4j.GraphDatabase
         d = GraphDatabase.driver(URI, auth=AUTH)
         d.verify_connectivity()
     except Exception:
-        pytest.skip("Neo4j not reachable; online rule tests skipped")
+        pytest.skip("neo4j driver not installed or server not reachable; online rule tests skipped")
         return None
     yield d
     d.close()

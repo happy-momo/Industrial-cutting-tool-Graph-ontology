@@ -2,7 +2,32 @@
 
 All notable changes to this project should be recorded here. Versions refer to engineering baselines, not production certification.
 
-## [1.4.5-oss] - Open-source readiness baseline
+## [1.4.6-oss] - 2026-12-22 - Vocabulary gap repair and OWL DL reasoner check
+
+Closes the term gaps identified by the two coverage experiments in the
+companion paper (16 unresolved manual concept terms + 24 unresolved
+cross-vendor catalogue terms). Resolution, validation and reasoner behavior
+are unchanged; the vocabulary only grows.
+
+- Added 10 SKOS concepts: finish class (finish / semi-finish / rough),
+  cut continuity (continuous / interrupted cutting) in `process.ttl`;
+  five indexable-milling subtypes (square-shoulder / face / high-feed /
+  copying / slot milling) in `tool.ttl`. Concept total 136 → 146.
+- Added 16 `skos:altLabel` aliases on existing concepts (vendor naming
+  variants for turning, parting/grooving, milling, profiling, materials,
+  coatings and tool forms). Alternative-label total 10 → 26.
+- Added `src/owl_dl_check.py`: OWL 2 DL consistency check with the HermiT
+  reasoner (via owlready2). Result recorded in
+  `reports/owl_dl_check.json`: consistent, 0 unsatisfiable classes,
+  0 inferred strict subclass relations (24 classes / 28 object properties /
+  39 data properties).
+- Regenerated `docs/vocabulary.md` (146 concepts).
+- Re-verified after the change: `python -m src.verify_consistency` 398/0
+  PASS; `python -m scripts.validate_skos` PASS; coverage experiments rerun
+  against this vocabulary: manual concept-term coverage 71.4% → 100%
+  (56 terms), cross-vendor single-match rate 50.9% → 94.5% (55 terms).
+
+## [1.4.5-oss] - 2026-12-16 - Open-source readiness baseline
 
 Repository-infrastructure work so the project is installable, citable and
 contributable; no validation behavior changed.

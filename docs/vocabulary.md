@@ -1,7 +1,7 @@
 # 受控词表 / Controlled Vocabularies
 
 
-**5 棵分类树，共 136 个概念。**
+**5 棵分类树，共 146 个概念。**
 
 > **本文档由 `vocabulary/*.ttl` 自动生成**（`python -m scripts.generate_vocab_doc`），请勿手改。新增概念或别名请修改 TTL 源文件后重新生成。概念总数与 SKOS 合法性由 `python -m scripts.validate_skos` 校验。
 
@@ -12,11 +12,11 @@ Scheme IRI: `https://example.org/cutting-tool/vocabulary/tool#scheme`
 <details open>
 <summary>树状视图（点击折叠/展开）</summary>
 
-- **普通车削刀具 / General turning tools**
+- **普通车削刀具 / General turning tools** — 别名: 车削刀具
   - **车削刀杆**
     - **外圆车削刀杆**
     - **内孔车削刀杆**
-  - **车削刀片**
+  - **车削刀片** — 别名: 可转位车削刀片
     - **硬质合金刀片**
     - **金属陶瓷刀片**
     - **PCBN/PCD刀片**
@@ -27,8 +27,13 @@ Scheme IRI: `https://example.org/cutting-tool/vocabulary/tool#scheme`
   - **整体钻头**
 - **铣削刀具 / Milling tools**
   - **可转位铣削刀具**
+    - **面铣刀具**
+    - **高进给铣削刀具**
     - **可转位铣削刀杆**
     - **可转位铣削刀片**
+    - **仿形铣刀具**
+    - **槽铣刀具**
+    - **方肩铣刀具**
   - **整体铣刀** — 别名: 整体硬质合金铣刀
     > 别名来源：山特维克(Sandvik)样书本称整体铣刀为整体硬质合金铣刀；对齐到规范概念 solid-milling(整体铣刀)。
 - **切断切槽刀具 / Parting and grooving tools**
@@ -56,7 +61,9 @@ Scheme IRI: `https://example.org/cutting-tool/vocabulary/tool#scheme`
 | | 外圆螺纹刀杆 |  |  | `https://example.org/cutting-tool/vocabulary/tool#external-threading-holder` |
 | | 外圆车削刀杆 |  |  | `https://example.org/cutting-tool/vocabulary/tool#external-turning-holder` |
 | | 端面刀杆 |  |  | `https://example.org/cutting-tool/vocabulary/tool#face-grooving-holder` |
-| | 普通车削刀具 / General turning tools |  |  | `https://example.org/cutting-tool/vocabulary/tool#general-turning` |
+| | 面铣刀具 |  |  | `https://example.org/cutting-tool/vocabulary/tool#face-milling-tool` |
+| | 普通车削刀具 / General turning tools | 车削刀具 |  | `https://example.org/cutting-tool/vocabulary/tool#general-turning` |
+| | 高进给铣削刀具 |  |  | `https://example.org/cutting-tool/vocabulary/tool#high-feed-milling-tool` |
 | | 孔加工刀具 / Hole-making tools |  |  | `https://example.org/cutting-tool/vocabulary/tool#hole-making` |
 | | 可转位钻头 |  |  | `https://example.org/cutting-tool/vocabulary/tool#indexable-drill` |
 | | 可转位钻头刀杆 |  |  | `https://example.org/cutting-tool/vocabulary/tool#indexable-drill-holder` |
@@ -72,13 +79,16 @@ Scheme IRI: `https://example.org/cutting-tool/vocabulary/tool#scheme`
 | | 切断切槽刀杆 |  |  | `https://example.org/cutting-tool/vocabulary/tool#parting-grooving-holder` |
 | | 切断切槽刀片 |  |  | `https://example.org/cutting-tool/vocabulary/tool#parting-grooving-insert` |
 | | PCBN/PCD刀片 |  |  | `https://example.org/cutting-tool/vocabulary/tool#pcbn-pcd-insert` |
+| | 仿形铣刀具 |  |  | `https://example.org/cutting-tool/vocabulary/tool#profile-milling-tool` |
+| | 槽铣刀具 |  |  | `https://example.org/cutting-tool/vocabulary/tool#slot-milling-tool` |
 | | 整体钻头 |  |  | `https://example.org/cutting-tool/vocabulary/tool#solid-drill` |
 | | 整体铣刀 | 整体硬质合金铣刀 | 别名来源：山特维克(Sandvik)样书本称整体铣刀为整体硬质合金铣刀；对齐到规范概念 solid-milling(整体铣刀)。 | `https://example.org/cutting-tool/vocabulary/tool#solid-milling` |
+| | 方肩铣刀具 |  |  | `https://example.org/cutting-tool/vocabulary/tool#square-shoulder-milling-tool` |
 | | 螺纹加工刀具 / Threading tools |  |  | `https://example.org/cutting-tool/vocabulary/tool#threading` |
 | | 螺纹加工刀杆 |  |  | `https://example.org/cutting-tool/vocabulary/tool#threading-holder` |
 | | 螺纹加工刀片 |  |  | `https://example.org/cutting-tool/vocabulary/tool#threading-insert` |
 | | 车削刀杆 |  |  | `https://example.org/cutting-tool/vocabulary/tool#turning-holder` |
-| | 车削刀片 |  |  | `https://example.org/cutting-tool/vocabulary/tool#turning-insert` |
+| | 车削刀片 | 可转位车削刀片 |  | `https://example.org/cutting-tool/vocabulary/tool#turning-insert` |
 
 </details>
 
@@ -89,9 +99,12 @@ Scheme IRI: `https://example.org/cutting-tool/vocabulary/process#scheme`
 <details open>
 <summary>树状视图（点击折叠/展开）</summary>
 
+- **连续切削** — 别名: 连续
+- **精加工**
 - **孔加工 / Drilling** — 别名: 钻削
   > 别名来源：京瓷样书本将孔加工单列并称钻削；与 milling 的别名共同体现厂商命名分歧，归一化时需按加工方式判别。
-- **铣削加工 / Milling** — 别名: 钻削
+- **断续切削** — 别名: 断续
+- **铣削加工 / Milling** — 别名: 钻削; 铣削
   > 别名来源：三菱样书本将钻削(孔加工)归入铣削范畴；为跨厂商对齐作为本概念的习称保留，解析时注意与 hole-making 歧义。
   - **倒角铣削**
   - **平面铣削**
@@ -102,10 +115,12 @@ Scheme IRI: `https://example.org/cutting-tool/vocabulary/process#scheme`
   - **槽铣削**
   - **方肩铣削**
   - **摆线铣削**
-- **切断切槽加工**
-  - **切槽加工**
-  - **切断加工**
-  - **仿形/车削加工**
+- **切断切槽加工** — 别名: 切断切槽
+  - **切槽加工** — 别名: 切槽
+  - **切断加工** — 别名: 切断
+  - **仿形/车削加工** — 别名: 仿形车削
+- **粗加工**
+- **半精加工**
 - **螺纹加工**
   - **BSPT螺纹**
   - **外螺纹加工**
@@ -116,7 +131,7 @@ Scheme IRI: `https://example.org/cutting-tool/vocabulary/process#scheme`
   - **圆螺纹**
   - **UN螺纹**
   - **惠氏螺纹**
-- **普通车削加工 / Turning** — 别名: ISO车削
+- **普通车削加工 / Turning** — 别名: ISO车削; 普通车削; 车削
   > 别名来源：山高(Seco)样书本将普通车削标注为 ISO车削；本词表将该厂商命名对齐到规范概念 turning。对齐决策见 ai设计.docx 加工方式章。
   - **外圆加工** — 别名: 外圆车削
   - **内孔加工** — 别名: 内孔车削
@@ -130,30 +145,35 @@ Scheme IRI: `https://example.org/cutting-tool/vocabulary/process#scheme`
 | --- | --- | --- | --- | --- |
 | | BSPT螺纹 |  |  | `https://example.org/cutting-tool/vocabulary/process#bspt-thread` |
 | | 倒角铣削 |  |  | `https://example.org/cutting-tool/vocabulary/process#chamfer-milling` |
+| | 连续切削 | 连续 |  | `https://example.org/cutting-tool/vocabulary/process#continuous-cutting` |
 | | 外螺纹加工 |  |  | `https://example.org/cutting-tool/vocabulary/process#external-threading` |
 | | 外圆加工 | 外圆车削 |  | `https://example.org/cutting-tool/vocabulary/process#external-turning` |
 | | 平面铣削 |  |  | `https://example.org/cutting-tool/vocabulary/process#face-milling` |
+| | 精加工 |  |  | `https://example.org/cutting-tool/vocabulary/process#finishing-operation` |
 | | 通用螺纹 |  |  | `https://example.org/cutting-tool/vocabulary/process#general-thread` |
-| | 切槽加工 |  |  | `https://example.org/cutting-tool/vocabulary/process#grooving` |
+| | 切槽加工 | 切槽 |  | `https://example.org/cutting-tool/vocabulary/process#grooving` |
 | | 螺旋铣削 |  |  | `https://example.org/cutting-tool/vocabulary/process#helical-milling` |
 | | 快进给铣削 |  |  | `https://example.org/cutting-tool/vocabulary/process#high-feed` |
 | | 孔加工 / Drilling | 钻削 | 别名来源：京瓷样书本将孔加工单列并称钻削；与 milling 的别名共同体现厂商命名分歧，归一化时需按加工方式判别。 | `https://example.org/cutting-tool/vocabulary/process#hole-making` |
 | | 内螺纹加工 |  |  | `https://example.org/cutting-tool/vocabulary/process#internal-threading` |
 | | 内孔加工 | 内孔车削 |  | `https://example.org/cutting-tool/vocabulary/process#internal-turning` |
+| | 断续切削 | 断续 |  | `https://example.org/cutting-tool/vocabulary/process#interrupted-cutting` |
 | | 公制螺纹 |  |  | `https://example.org/cutting-tool/vocabulary/process#metric-thread` |
-| | 铣削加工 / Milling | 钻削 | 别名来源：三菱样书本将钻削(孔加工)归入铣削范畴；为跨厂商对齐作为本概念的习称保留，解析时注意与 hole-making 歧义。 | `https://example.org/cutting-tool/vocabulary/process#milling` |
+| | 铣削加工 / Milling | 钻削; 铣削 | 别名来源：三菱样书本将钻削(孔加工)归入铣削范畴；为跨厂商对齐作为本概念的习称保留，解析时注意与 hole-making 歧义。 | `https://example.org/cutting-tool/vocabulary/process#milling` |
 | | NPT螺纹 |  |  | `https://example.org/cutting-tool/vocabulary/process#npt-thread` |
-| | 切断加工 |  |  | `https://example.org/cutting-tool/vocabulary/process#parting` |
-| | 切断切槽加工 |  |  | `https://example.org/cutting-tool/vocabulary/process#parting-grooving` |
+| | 切断加工 | 切断 |  | `https://example.org/cutting-tool/vocabulary/process#parting` |
+| | 切断切槽加工 | 切断切槽 |  | `https://example.org/cutting-tool/vocabulary/process#parting-grooving` |
 | | 仿形铣削 |  |  | `https://example.org/cutting-tool/vocabulary/process#profile-milling` |
-| | 仿形/车削加工 |  |  | `https://example.org/cutting-tool/vocabulary/process#profiling-turning` |
+| | 仿形/车削加工 | 仿形车削 |  | `https://example.org/cutting-tool/vocabulary/process#profiling-turning` |
+| | 粗加工 |  |  | `https://example.org/cutting-tool/vocabulary/process#roughing-operation` |
 | | 圆螺纹 |  |  | `https://example.org/cutting-tool/vocabulary/process#round-thread` |
+| | 半精加工 |  |  | `https://example.org/cutting-tool/vocabulary/process#semi-finishing-operation` |
 | | 侧铣 |  |  | `https://example.org/cutting-tool/vocabulary/process#side-milling` |
 | | 槽铣削 |  |  | `https://example.org/cutting-tool/vocabulary/process#slot-milling` |
 | | 方肩铣削 |  |  | `https://example.org/cutting-tool/vocabulary/process#square-shoulder-milling` |
 | | 螺纹加工 |  |  | `https://example.org/cutting-tool/vocabulary/process#threading` |
 | | 摆线铣削 |  |  | `https://example.org/cutting-tool/vocabulary/process#trochoidal-milling` |
-| | 普通车削加工 / Turning | ISO车削 | 别名来源：山高(Seco)样书本将普通车削标注为 ISO车削；本词表将该厂商命名对齐到规范概念 turning。对齐决策见 ai设计.docx 加工方式章。 | `https://example.org/cutting-tool/vocabulary/process#turning` |
+| | 普通车削加工 / Turning | ISO车削; 普通车削; 车削 | 别名来源：山高(Seco)样书本将普通车削标注为 ISO车削；本词表将该厂商命名对齐到规范概念 turning。对齐决策见 ai设计.docx 加工方式章。 | `https://example.org/cutting-tool/vocabulary/process#turning` |
 | | UN螺纹 |  |  | `https://example.org/cutting-tool/vocabulary/process#un-thread` |
 | | 惠氏螺纹 |  |  | `https://example.org/cutting-tool/vocabulary/process#whitworth-thread` |
 
@@ -176,8 +196,8 @@ Scheme IRI: `https://example.org/cutting-tool/vocabulary/material#scheme`
     - **无涂层金属陶瓷**
   - **涂层硬质合金** — 别名: 涂层
     > 别名来源：厂商样书本将涂层硬质合金简称为涂层；对齐到规范概念 coated-carbide(涂层硬质合金)。
-    - **CVD涂层硬质合金**
-    - **PVD涂层硬质合金**
+    - **CVD涂层硬质合金** — 别名: CVD涂层
+    - **PVD涂层硬质合金** — 别名: PVD涂层
   - **涂层金属陶瓷**
   - **PCBN/PCD**
 - **加工材料**
@@ -185,7 +205,7 @@ Scheme IRI: `https://example.org/cutting-tool/vocabulary/material#scheme`
     - **冷硬铸铁**
     - **淬硬钢**
     - **高硬度材料**
-  - **K类材料 / K (cast iron)**
+  - **K类材料 / K (cast iron)** — 别名: 铸铁
     - **合金铸铁**
     - **灰铸铁**
     - **灰口铸铁**
@@ -197,7 +217,7 @@ Scheme IRI: `https://example.org/cutting-tool/vocabulary/material#scheme`
     - **马氏体**
     - **不锈钢**
   - **N类材料 / N (non-ferrous)**
-    - **铝合金**
+    - **铝合金** — 别名: 铝
     - **黄铜**
     - **青铜**
     - **钢合金**
@@ -205,7 +225,7 @@ Scheme IRI: `https://example.org/cutting-tool/vocabulary/material#scheme`
     - **硬质合金**
     - **塑料**
     - **木制**
-  - **P类材料 / P (steel)**
+  - **P类材料 / P (steel)** — 别名: 钢
     - **合金钢**
     - **碳钢**
     - **铸钢**
@@ -223,14 +243,14 @@ Scheme IRI: `https://example.org/cutting-tool/vocabulary/material#scheme`
 | 概念 | prefLabel | altLabel | scopeNote | IRI |
 | --- | --- | --- | --- | --- |
 | | H类材料 / H (hardened) |  |  | `https://example.org/cutting-tool/vocabulary/material#H` |
-| | K类材料 / K (cast iron) |  |  | `https://example.org/cutting-tool/vocabulary/material#K` |
+| | K类材料 / K (cast iron) | 铸铁 |  | `https://example.org/cutting-tool/vocabulary/material#K` |
 | | M类材料 / M (stainless steel) |  |  | `https://example.org/cutting-tool/vocabulary/material#M` |
 | | N类材料 / N (non-ferrous) |  |  | `https://example.org/cutting-tool/vocabulary/material#N` |
-| | P类材料 / P (steel) |  |  | `https://example.org/cutting-tool/vocabulary/material#P` |
+| | P类材料 / P (steel) | 钢 |  | `https://example.org/cutting-tool/vocabulary/material#P` |
 | | S类材料 / S (heat-resistant) |  |  | `https://example.org/cutting-tool/vocabulary/material#S` |
 | | 合金铸铁 |  |  | `https://example.org/cutting-tool/vocabulary/material#alloy-iron` |
 | | 合金钢 |  |  | `https://example.org/cutting-tool/vocabulary/material#alloy-steel` |
-| | 铝合金 |  |  | `https://example.org/cutting-tool/vocabulary/material#aluminium-alloy` |
+| | 铝合金 | 铝 |  | `https://example.org/cutting-tool/vocabulary/material#aluminium-alloy` |
 | | 奥氏体 |  |  | `https://example.org/cutting-tool/vocabulary/material#austenitic` |
 | | 黄铜 |  |  | `https://example.org/cutting-tool/vocabulary/material#brass` |
 | | 青铜 |  |  | `https://example.org/cutting-tool/vocabulary/material#bronze` |
@@ -244,7 +264,7 @@ Scheme IRI: `https://example.org/cutting-tool/vocabulary/material#scheme`
 | | 涂层金属陶瓷 |  |  | `https://example.org/cutting-tool/vocabulary/material#coated-metallic-ceramic` |
 | | 钢合金 |  |  | `https://example.org/cutting-tool/vocabulary/material#copper-alloy` |
 | | CVD金属陶瓷 |  |  | `https://example.org/cutting-tool/vocabulary/material#cvd-cermet` |
-| | CVD涂层硬质合金 |  |  | `https://example.org/cutting-tool/vocabulary/material#cvd-coated-carbide` |
+| | CVD涂层硬质合金 | CVD涂层 |  | `https://example.org/cutting-tool/vocabulary/material#cvd-coated-carbide` |
 | | 铁素体 |  |  | `https://example.org/cutting-tool/vocabulary/material#ferritic` |
 | | 石墨 |  |  | `https://example.org/cutting-tool/vocabulary/material#graphite` |
 | | 灰铸铁 |  |  | `https://example.org/cutting-tool/vocabulary/material#grey-cast-iron` |
@@ -262,7 +282,7 @@ Scheme IRI: `https://example.org/cutting-tool/vocabulary/material#scheme`
 | | 塑料 |  |  | `https://example.org/cutting-tool/vocabulary/material#plastic` |
 | | 粉末冶金 |  |  | `https://example.org/cutting-tool/vocabulary/material#powder-metallurgy` |
 | | PVD金属陶瓷 |  |  | `https://example.org/cutting-tool/vocabulary/material#pvd-cermet` |
-| | PVD涂层硬质合金 |  |  | `https://example.org/cutting-tool/vocabulary/material#pvd-coated-carbide` |
+| | PVD涂层硬质合金 | PVD涂层 |  | `https://example.org/cutting-tool/vocabulary/material#pvd-coated-carbide` |
 | | 不锈钢 |  |  | `https://example.org/cutting-tool/vocabulary/material#stainless-steel` |
 | | 钛合金 |  |  | `https://example.org/cutting-tool/vocabulary/material#titanium-alloy` |
 | | 无涂层金属陶瓷 |  |  | `https://example.org/cutting-tool/vocabulary/material#uncoated-cermet` |

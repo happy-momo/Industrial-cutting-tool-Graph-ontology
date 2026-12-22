@@ -1,0 +1,205 @@
+{
+  "purpose": "close term-resolution gaps observed in the Jinlu manual and three vendor catalogues",
+  "distinct_terms_addressed": [
+    "CVD涂层",
+    "PVD涂层",
+    "仿形车削",
+    "仿形铣刀具",
+    "切断",
+    "切断切槽",
+    "切槽",
+    "半精加工",
+    "可转位车削刀片",
+    "断续",
+    "方肩铣刀具",
+    "普通车削",
+    "槽铣刀具",
+    "粗加工",
+    "精加工",
+    "车削",
+    "车削刀具",
+    "连续",
+    "钢",
+    "铝",
+    "铣削",
+    "铸铁",
+    "面铣刀具",
+    "高进给铣削刀具"
+  ],
+  "mechanisms": {
+    "altLabel": [
+      "CVD涂层",
+      "PVD涂层",
+      "仿形车削",
+      "切断",
+      "切断切槽",
+      "切槽",
+      "可转位车削刀片",
+      "普通车削",
+      "车削",
+      "车削刀具",
+      "钢",
+      "铝",
+      "铣削",
+      "铸铁"
+    ],
+    "newConcept": [
+      "仿形铣刀具",
+      "半精加工",
+      "断续",
+      "方肩铣刀具",
+      "槽铣刀具",
+      "粗加工",
+      "精加工",
+      "连续",
+      "面铣刀具",
+      "高进给铣削刀具"
+    ]
+  },
+  "plan": {
+    "车削": {
+      "scheme": "process",
+      "action": "alt",
+      "target": "turning",
+      "note": "generic turning label; existing prefLabel is 普通车削加工"
+    },
+    "普通车削": {
+      "scheme": "process",
+      "action": "alt",
+      "target": "turning",
+      "note": "short form of 普通车削加工"
+    },
+    "切断": {
+      "scheme": "process",
+      "action": "alt",
+      "target": "parting",
+      "note": "short form of 切断加工"
+    },
+    "切槽": {
+      "scheme": "process",
+      "action": "alt",
+      "target": "grooving",
+      "note": "short form of 切槽加工"
+    },
+    "切断切槽": {
+      "scheme": "process",
+      "action": "alt",
+      "target": "parting-grooving",
+      "note": "short form of 切断切槽加工"
+    },
+    "铣削": {
+      "scheme": "process",
+      "action": "alt",
+      "target": "milling",
+      "note": "generic milling label; existing prefLabel is 铣削加工"
+    },
+    "仿形车削": {
+      "scheme": "process",
+      "action": "alt",
+      "target": "profiling-turning",
+      "note": "observed variant of 仿形/车削加工"
+    },
+    "精加工": {
+      "scheme": "process",
+      "action": "new",
+      "target": "finishing-operation",
+      "note": "operation stage, orthogonal to process-type branches"
+    },
+    "半精加工": {
+      "scheme": "process",
+      "action": "new",
+      "target": "semi-finishing-operation",
+      "note": "operation stage, orthogonal to process-type branches"
+    },
+    "粗加工": {
+      "scheme": "process",
+      "action": "new",
+      "target": "roughing-operation",
+      "note": "operation stage, orthogonal to process-type branches"
+    },
+    "连续": {
+      "scheme": "process",
+      "action": "new",
+      "target": "continuous-cutting",
+      "note": "cutting condition: continuous cut"
+    },
+    "断续": {
+      "scheme": "process",
+      "action": "new",
+      "target": "interrupted-cutting",
+      "note": "cutting condition: interrupted cut"
+    },
+    "车削刀具": {
+      "scheme": "tool",
+      "action": "alt",
+      "target": "general-turning",
+      "note": "short form of 普通车削刀具"
+    },
+    "可转位车削刀片": {
+      "scheme": "tool",
+      "action": "alt",
+      "target": "turning-insert",
+      "note": "catalogue product-line label for a turning insert"
+    },
+    "方肩铣刀具": {
+      "scheme": "tool",
+      "action": "new",
+      "target": "square-shoulder-milling-tool",
+      "note": "tool subtype absent from tool scheme"
+    },
+    "面铣刀具": {
+      "scheme": "tool",
+      "action": "new",
+      "target": "face-milling-tool",
+      "note": "tool subtype absent from tool scheme"
+    },
+    "高进给铣削刀具": {
+      "scheme": "tool",
+      "action": "new",
+      "target": "high-feed-milling-tool",
+      "note": "tool subtype absent from tool scheme"
+    },
+    "仿形铣刀具": {
+      "scheme": "tool",
+      "action": "new",
+      "target": "profile-milling-tool",
+      "note": "tool subtype absent from tool scheme"
+    },
+    "槽铣刀具": {
+      "scheme": "tool",
+      "action": "new",
+      "target": "slot-milling-tool",
+      "note": "tool subtype absent from tool scheme"
+    },
+    "铸铁": {
+      "scheme": "material",
+      "action": "alt",
+      "target": "K",
+      "note": "ISO K group is cast iron; generic label observed in catalogues"
+    },
+    "钢": {
+      "scheme": "material",
+      "action": "alt",
+      "target": "P",
+      "note": "ISO P group is steel; generic label observed in catalogues"
+    },
+    "铝": {
+      "scheme": "material",
+      "action": "alt",
+      "target": "aluminium-alloy",
+      "note": "short form of 铝合金"
+    },
+    "CVD涂层": {
+      "scheme": "material",
+      "action": "alt",
+      "target": "cvd-coated-carbide",
+      "note": "short form of CVD涂层硬质合金"
+    },
+    "PVD涂层": {
+      "scheme": "material",
+      "action": "alt",
+      "target": "pvd-coated-carbide",
+      "note": "short form of PVD涂层硬质合金"
+    }
+  }
+}

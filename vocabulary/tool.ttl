@@ -140,3 +140,27 @@ v:indexable-drill-insert a skos:Concept ;
     skos:prefLabel "可转位钻头刀片"@zh ;
     skos:broader v:indexable-drill ;
     skos:inScheme v:scheme .
+
+# ---- Gap-driven aliases and milling tool subtypes (see reports/vocab_gap_patch.json) ----
+v:square-shoulder-milling-tool a skos:Concept ;
+    skos:prefLabel "方肩铣刀具"@zh ;
+    skos:broader v:indexable-milling ;
+    skos:inScheme v:scheme .
+v:face-milling-tool a skos:Concept ;
+    skos:prefLabel "面铣刀具"@zh ;
+    skos:broader v:indexable-milling ;
+    skos:inScheme v:scheme .
+v:high-feed-milling-tool a skos:Concept ;
+    skos:prefLabel "高进给铣削刀具"@zh ;
+    skos:broader v:indexable-milling ;
+    skos:inScheme v:scheme .
+v:profile-milling-tool a skos:Concept ;
+    skos:prefLabel "仿形铣刀具"@zh ;
+    skos:broader v:indexable-milling ;
+    skos:inScheme v:scheme .
+v:slot-milling-tool a skos:Concept ;
+    skos:prefLabel "槽铣刀具"@zh ;
+    skos:broader v:indexable-milling ;
+    skos:inScheme v:scheme .
+v:general-turning skos:altLabel "车削刀具"@zh .
+v:turning-insert skos:altLabel "可转位车削刀片"@zh .

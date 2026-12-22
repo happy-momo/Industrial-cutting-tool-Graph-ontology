@@ -11,7 +11,7 @@ authors:
     # repository per CONTRIBUTING.md. Update if a preferred citation name
     # should be used instead.
 type: dataset
-version: 1.4.4
+version: 1.4.6
 doi: 10.0000/placeholder   # TODO: remove or replace with a real DOI (e.g. Zenodo) when minted
 license: MIT
 repository-code: >-

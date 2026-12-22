@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cutting-tool-ontology"
-version = "1.4.4"
+version = "1.4.6"
 description = "Ontology-driven, validation-first foundation for coherent cutting-tool knowledge graphs (OWL + SKOS + JSON Schema/SHACL/Neo4j constraints)"
 readme = "README.md"
 requires-python = ">=3.10"

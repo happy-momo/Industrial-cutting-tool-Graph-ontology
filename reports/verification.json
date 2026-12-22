@@ -1,0 +1,88 @@
+{
+  "status": "PASS",
+  "checks": 398,
+  "failed": 0,
+  "issues": [],
+  "generator": {
+    "classes": 24,
+    "json_schemas": 24,
+    "shacl_triples": 730,
+    "neo4j_uniques": 24,
+    "neo4j_exists": 24
+  },
+  "regenerated_artifacts": [],
+  "document_identifier_samples": [
+    {
+      "model": "AI设计文档摘录",
+      "class": "SourceDocument",
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "model": "CNMG120408-QR",
+      "class": "Insert",
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "model": "MCBNR/L2020K12",
+      "class": "Holder",
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "model": "UPET170520-PM",
+      "class": "Insert",
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "model": "MKA110020R02M10UD08",
+      "class": "Holder",
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "model": "UP210-R4-01002",
+      "class": "SolidTool",
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "model": "D938-A5C-1160",
+      "class": "SolidTool",
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "model": "GPT6110",
+      "class": "ToolGrade",
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "model": "GP31TM",
+      "class": "ToolGrade",
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "model": "工具编码所在页",
+      "class": "SourceEvidence",
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "model": "CNMG120408-QR 推荐",
+      "class": "CuttingRecommendation",
+      "schema_valid": true,
+      "errors": []
+    }
+  ],
+  "shacl_positive": true,
+  "shacl_document_samples": true,
+  "shacl_negative_rejected": true,
+  "neo4j_runtime": "NOT_RUN_NO_SERVER",
+  "owl_dl_reasoner": "NOT_RUN",
+  "data_source_class": "user_document_identifiers_without_independent_catalog_verification"
+}

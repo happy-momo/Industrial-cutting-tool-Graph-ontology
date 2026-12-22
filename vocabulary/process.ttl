@@ -111,3 +111,33 @@ v:milling skos:altLabel "钻削"@zh .
 v:milling skos:scopeNote "别名来源：三菱样书本将钻削(孔加工)归入铣削范畴；为跨厂商对齐作为本概念的习称保留，解析时注意与 hole-making 歧义。"@zh .
 v:hole-making skos:altLabel "钻削"@zh .
 v:hole-making skos:scopeNote "别名来源：京瓷样书本将孔加工单列并称钻削；与 milling 的别名共同体现厂商命名分歧，归一化时需按加工方式判别。"@zh .
+
+# ---- Gap-driven aliases and stage/condition concepts (see reports/vocab_gap_patch.json) ----
+v:finishing-operation a skos:Concept ;
+    skos:prefLabel "精加工"@zh ;
+    skos:topConceptOf v:scheme ;
+    skos:inScheme v:scheme .
+v:semi-finishing-operation a skos:Concept ;
+    skos:prefLabel "半精加工"@zh ;
+    skos:topConceptOf v:scheme ;
+    skos:inScheme v:scheme .
+v:roughing-operation a skos:Concept ;
+    skos:prefLabel "粗加工"@zh ;
+    skos:topConceptOf v:scheme ;
+    skos:inScheme v:scheme .
+v:continuous-cutting a skos:Concept ;
+    skos:prefLabel "连续切削"@zh ;
+    skos:altLabel "连续"@zh ;
+    skos:topConceptOf v:scheme ;
+    skos:inScheme v:scheme .
+v:interrupted-cutting a skos:Concept ;
+    skos:prefLabel "断续切削"@zh ;
+    skos:altLabel "断续"@zh ;
+    skos:topConceptOf v:scheme ;
+    skos:inScheme v:scheme .
+v:grooving skos:altLabel "切槽"@zh .
+v:milling skos:altLabel "铣削"@zh .
+v:parting skos:altLabel "切断"@zh .
+v:parting-grooving skos:altLabel "切断切槽"@zh .
+v:profiling-turning skos:altLabel "仿形车削"@zh .
+v:turning skos:altLabel "普通车削"@zh, "车削"@zh .

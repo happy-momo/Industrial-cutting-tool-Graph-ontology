@@ -152,3 +152,8 @@ v:coated-metallic-ceramic a skos:Concept ;
     skos:prefLabel "涂层金属陶瓷"@zh ;
     skos:broader v:insert-material ;
     skos:inScheme v:scheme .
+v:K skos:altLabel "铸铁"@zh .
+v:P skos:altLabel "钢"@zh .
+v:aluminium-alloy skos:altLabel "铝"@zh .
+v:cvd-coated-carbide skos:altLabel "CVD涂层"@zh .
+v:pvd-coated-carbide skos:altLabel "PVD涂层"@zh .

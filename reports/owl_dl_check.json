@@ -1,0 +1,19 @@
+{
+  "reasoner": "HermiT",
+  "reasoner_backend": "owlready2.sync_reasoner_hermit",
+  "java": "openjdk version \"1.8.0_504\"",
+  "ontology_file": "ontology/cutting-tool.owl",
+  "ontology_iri": "https://example.org/cutting-tool/ontology#",
+  "profile_note": "Asserted axioms use named classes, rdfs:subClassOf and property domain/range only. The check verifies OWL DL consistency and class satisfiability; it does not verify manufacturing facts.",
+  "counts": {
+    "classes": 24,
+    "object_properties": 28,
+    "data_properties": 39
+  },
+  "reasoning_seconds": 1.126,
+  "consistent": true,
+  "unsatisfiable_classes": [],
+  "inferred_strict_subclass_relations": [],
+  "inferred_count": 0,
+  "verdict": "CONSISTENT"
+}
